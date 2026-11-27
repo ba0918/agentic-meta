@@ -8,7 +8,9 @@ usage:
 The launch line is read from the kit's DEVELOPER_JSON (an isolation wrapper, when the kit
 chose one, is part of that line). `{{name}}` placeholders in the line, its cwd and env, and in
 the preface are filled from the file's `vars`, then `--var`, then the built-ins `prompt`,
-`session` (a fresh UUID), `records` and `run`. The request text is sent verbatim.
+`session` (a fresh UUID), `records` (absolute) and `run`; `--var` cannot set a built-in. The
+request text is sent verbatim. A CLI that cannot be started leaves nothing of the run behind,
+so the same number can be launched again.
 
 Writes under DIR: run<N>.prompt.txt, .argv.json, .session, .start, .end, .stdout, .stderr,
 .exit. The CLI's stdout is the session record; nothing is looked up anywhere else.
@@ -25,6 +27,8 @@ import uuid
 from pathlib import Path
 
 PLACEHOLDER = re.compile(r"\{\{([A-Za-z_][A-Za-z0-9_]*)\}\}")
+BUILT_INS = ("prompt", "session", "records", "run")
+OUTPUTS = ("prompt.txt", "argv.json", "session", "start", "end", "stdout", "stderr", "exit")
 
 
 class ConfigError(Exception):
@@ -66,6 +70,9 @@ def launch(config_path, records, n, preface_path, request_path, variables,
     base = records / f"run{n}"
     if Path(f"{base}.start").exists():
         raise ConfigError(f"run {n} is already recorded in {records}")
+    taken = sorted(set(variables) & set(BUILT_INS))
+    if taken:
+        raise ConfigError(f"--var cannot set the built-in {', '.join(taken)}")
     config = load_config(config_path)
     session = new_id()
     filled = dict(config["vars"], **variables, session=session, records=str(records), run=str(n))
@@ -84,10 +91,16 @@ def launch(config_path, records, n, preface_path, request_path, variables,
     Path(f"{base}.session").write_text(session + "\n", encoding="utf-8")
     start = clock()
     Path(f"{base}.start").write_text(f"{start}\n", encoding="utf-8")
-    with open(f"{base}.stdout", "w", encoding="utf-8") as out, \
-            open(f"{base}.stderr", "w", encoding="utf-8") as err:
-        done = run(argv, cwd=cwd, env=dict(os.environ, **extra_env), stdout=out, stderr=err,
-                   text=True, input=prompt if config["stdin"] else "")
+    try:
+        with open(f"{base}.stdout", "w", encoding="utf-8") as out, \
+                open(f"{base}.stderr", "w", encoding="utf-8") as err:
+            done = run(argv, cwd=cwd, env=dict(os.environ, **extra_env), stdout=out,
+                       stderr=err, text=True, input=prompt if config["stdin"] else "")
+    except OSError as error:
+        for suffix in OUTPUTS:
+            Path(f"{base}.{suffix}").unlink(missing_ok=True)
+        raise ConfigError(f"cannot start {argv[0]!r}: {error.strerror}; nothing of run {n} "
+                          "was kept, so the same number can be launched again")
     end = clock()
     Path(f"{base}.end").write_text(f"{end}\n", encoding="utf-8")
     Path(f"{base}.exit").write_text(f"{done.returncode}\n", encoding="utf-8")
@@ -118,6 +131,9 @@ def main(argv):
         summary = launch(args.config, args.records, args.run, args.preface, args.request,
                          _vars(args.var))
     except ConfigError as error:
+        sys.stderr.write(f"launch_developer: {error}\n")
+        return 2
+    except (OSError, ValueError) as error:
         sys.stderr.write(f"launch_developer: {error}\n")
         return 2
     print(json.dumps(summary))

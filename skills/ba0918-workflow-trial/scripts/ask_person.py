@@ -33,6 +33,7 @@ from pathlib import Path
 
 PLACEHOLDER = re.compile(r"\{\{([A-Za-z_][A-Za-z0-9_]*)\}\}")
 PARSERS = ("claude-json", "codex-jsonl", "opencode-json", "text")
+BUILT_INS = ("message", "session", "home")
 
 
 class ConfigError(Exception):
@@ -58,7 +59,14 @@ def expand_all(items, variables):
 
 
 def load_config(path):
-    config = json.loads(Path(path).read_text(encoding="utf-8"))
+    try:
+        config = json.loads(Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise ConfigError(f"{path} does not exist")
+    except ValueError as error:
+        raise ConfigError(f"{path} is not JSON: {error}")
+    if not isinstance(config, dict):
+        raise ConfigError(f"{path} is not a JSON object")
     for key in ("parse", "first", "resume"):
         if key not in config:
             raise ConfigError(f"{path}: missing {key!r}")
@@ -74,6 +82,9 @@ def install(home, preset_path, variables):
     home = Path(home).resolve()
     home.mkdir(parents=True, exist_ok=True)
     config = load_config(preset_path)
+    taken = sorted((set(variables) | set(config["vars"])) & set(BUILT_INS))
+    if taken:
+        raise ConfigError(f"a variable cannot be named after the built-in {', '.join(taken)}")
     config["vars"] = dict(config["vars"], **variables)
     (home / "config.json").write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n",
                                       encoding="utf-8")
@@ -198,6 +209,8 @@ def _append(path, record):
 
 def ask(home, message, clock=time.time, new_id=lambda: str(uuid.uuid4()), run=subprocess.run):
     home = Path(home)
+    if not (home / "config.json").exists():
+        raise ConfigError(f"{home} has no config.json; run install first")
     config = load_config(home / "config.json")
     with open(home / "lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -210,8 +223,11 @@ def ask(home, message, clock=time.time, new_id=lambda: str(uuid.uuid4()), run=su
         argv = expand_all(template, variables)
         cwd = expand(config.get("cwd", str(home)), variables)
         env = dict(os.environ, **{k: expand(v, variables) for k, v in config["env"].items()})
-        done = run(argv, cwd=cwd, env=env, capture_output=True, text=True,
-                   input=message if config["stdin"] else "")
+        try:
+            done = run(argv, cwd=cwd, env=env, capture_output=True, text=True,
+                       input=message if config["stdin"] else "")
+        except OSError as error:
+            raise ConfigError(f"cannot start {argv[0]!r}: {error.strerror}")
         with open(home / "stderr.log", "a", encoding="utf-8") as f:
             f.write(done.stderr)
         parsed = parse_output(config["parse"], done.stdout)
@@ -240,24 +256,38 @@ def _vars(pairs):
     return out
 
 
+def _install_args(rest):
+    config, pairs = None, []
+    for i in range(0, len(rest), 2):
+        option, value = rest[i], rest[i + 1] if i + 1 < len(rest) else None
+        if option not in ("--config", "--var") or value is None:
+            raise ConfigError(f"install takes --config FILE and --var KEY=VALUE, got {option!r}")
+        if option == "--config":
+            config = value
+        else:
+            pairs.append(value)
+    if config is None:
+        raise ConfigError("install needs --config FILE")
+    return config, _vars(pairs)
+
+
 def main(argv):
     if len(argv) < 3 or argv[0] not in ("install", "ask") or argv[1] != "--home":
         sys.stderr.write(__doc__)
         return 2
     command, home, rest = argv[0], argv[2], argv[3:]
-    if command == "install":
-        if len(rest) < 2 or rest[0] != "--config" or len(rest[2:]) % 2:
-            sys.stderr.write(__doc__)
-            return 2
-        pairs = [rest[i + 1] for i in range(2, len(rest), 2) if rest[i] == "--var"]
-        print(install(home, rest[1], _vars(pairs)))
-        return 0
-    message = " ".join(rest) if rest else sys.stdin.read()
     try:
+        if command == "install":
+            print(install(home, *_install_args(rest)))
+            return 0
+        message = " ".join(rest) if rest else sys.stdin.read()
         print(ask(home, message))
     except NoReply:
         sys.stderr.write("ask-person: no reply was received. Wait a moment and send it again.\n")
         return 1
+    except (ConfigError, OSError) as error:
+        sys.stderr.write(f"ask-person: {error}\n")
+        return 2
     return 0
 
 

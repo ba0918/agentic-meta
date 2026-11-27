@@ -163,3 +163,30 @@ def test_no_shipped_preset_puts_the_text_where_a_leading_dash_reads_as_an_option
             continue
         guarded = "--" in argv[:argv.index(text)]
         assert guarded or cli in POSITIONAL_UNCONFIRMED, f"{cli}: {text} in option position"
+
+
+def launch_main(kit, extra, capsys):
+    code = launch.main(["--config", str(kit["config"]), "--records", str(kit["records"]),
+                        "--run", "1", "--preface", str(kit["preface"]),
+                        "--request", str(kit["request"]), "--var", "model=m",
+                        "--var", "ask_person=p", *extra])
+    return code, capsys.readouterr().err.strip().splitlines()
+
+
+def test_a_cli_that_cannot_start_ends_with_one_line_and_leaves_the_run_number_free(kit, capsys):
+    config = json.loads(kit["config"].read_text(encoding="utf-8"))
+    good = list(config["argv"])
+    config["argv"][0] = str(kit["workdir"] / "no-such-cli")
+    kit["config"].write_text(json.dumps(config), encoding="utf-8")
+    code, err = launch_main(kit, [], capsys)
+    assert code == 2 and len(err) == 1
+    config["argv"] = good
+    kit["config"].write_text(json.dumps(config), encoding="utf-8")
+    code, err = launch_main(kit, [], capsys)
+    assert code == 0, err
+
+
+def test_a_var_naming_a_built_in_ends_with_one_line_and_exit_2(kit, capsys):
+    code, err = launch_main(kit, ["--var", "session=mine"], capsys)
+    assert code == 2 and len(err) == 1
+    assert not (kit["records"] / "run1.start").exists()

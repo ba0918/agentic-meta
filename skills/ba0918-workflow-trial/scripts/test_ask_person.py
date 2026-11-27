@@ -254,3 +254,46 @@ def test_the_shipped_person_presets_load_and_name_only_known_placeholders():
         for argv in (config["first"], config["resume"]):
             ask_person.expand_all(argv, variables)
         ask_person.parse_output(config["parse"], "")
+
+
+def person_main(argv, capsys):
+    code = ask_person.main([str(a) for a in argv])
+    return code, capsys.readouterr().err.strip().splitlines()
+
+
+def test_asking_a_home_that_was_never_installed_ends_with_one_line_and_exit_2(tmp_path, capsys):
+    code, err = person_main(["ask", "--home", tmp_path / "nowhere", "hello"], capsys)
+    assert code == 2 and len(err) == 1
+
+
+def test_asking_with_a_broken_configuration_ends_with_one_line_and_exit_2(tmp_path, capsys):
+    config, _ = make_config(tmp_path)
+    home = install(tmp_path, config)
+    (home / "config.json").write_text("{not json", encoding="utf-8")
+    code, err = person_main(["ask", "--home", home, "hello"], capsys)
+    assert code == 2 and len(err) == 1
+
+
+def test_a_cli_that_cannot_start_ends_with_one_line_and_exit_2(tmp_path, capsys):
+    config, _ = make_config(tmp_path)
+    config["first"][0] = str(tmp_path / "no-such-cli")
+    home = install(tmp_path, config)
+    code, err = person_main(["ask", "--home", home, "hello"], capsys)
+    assert code == 2 and len(err) == 1
+
+
+@pytest.mark.parametrize("extra", [["--vars", "model=x"], ["--var", "session=x"],
+                                   ["--var", "novalue"]])
+def test_install_refuses_a_misspelt_option_or_a_bad_var_with_one_line(tmp_path, capsys, extra):
+    config, _ = make_config(tmp_path)
+    preset = tmp_path / "person.json"
+    preset.write_text(json.dumps(config), encoding="utf-8")
+    code, err = person_main(["install", "--home", tmp_path / "p", "--config", preset, *extra],
+                            capsys)
+    assert code == 2 and len(err) == 1
+
+
+def test_install_with_a_missing_configuration_file_ends_with_one_line(tmp_path, capsys):
+    code, err = person_main(["install", "--home", tmp_path / "p", "--config",
+                             tmp_path / "absent.json"], capsys)
+    assert code == 2 and len(err) == 1

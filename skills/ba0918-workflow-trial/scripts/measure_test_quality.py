@@ -35,8 +35,18 @@ class MeasureError(Exception):
 
 
 def _git(*args, cwd):
-    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True,
-                          text=True).stdout.strip()
+    done = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    if done.returncode != 0:
+        lines = done.stderr.strip().splitlines() or [f"exit code {done.returncode}"]
+        raise MeasureError(f"git {args[0]} failed: {lines[-1]}")
+    return done.stdout.strip()
+
+
+def _run(argv, cwd, what):
+    try:
+        return subprocess.run(argv, cwd=cwd, capture_output=True, text=True)
+    except OSError as error:
+        raise MeasureError(f"cannot start the {what} {argv[0]!r}: {error.strerror}")
 
 
 def _clone(repo, branch, into):
@@ -52,13 +62,12 @@ def _record(records, entry):
 
 
 def _tests(clone, command):
-    done = subprocess.run(command, cwd=clone, capture_output=True, text=True)
-    return done.returncode
+    return _run(command, clone, "test command").returncode
 
 
 def _grade(clone, grader, rule):
     argv = [part.replace("{{repo}}", str(clone)) for part in grader]
-    done = subprocess.run(argv, cwd=clone, capture_output=True, text=True)
+    done = _run(argv, clone, "grader")
     try:
         rules = json.loads(done.stdout)["rules"]
     except (ValueError, KeyError, TypeError):
@@ -126,8 +135,14 @@ def main(argv):
         else:
             if not (args.rule and args.patch and args.grader):
                 parser.error("rule needs --rule, --patch and --grader")
+            try:
+                grader = json.loads(args.grader)
+            except ValueError:
+                raise MeasureError("--grader is not a JSON array")
+            if not isinstance(grader, list) or not grader:
+                raise MeasureError("--grader is not a non-empty JSON array")
             result = measure_rule(args.repo, args.records, args.rule, args.patch,
-                                  json.loads(args.grader), command, args.branch)
+                                  grader, command, args.branch)
     except MeasureError as error:
         sys.stderr.write(f"measure_test_quality: {error}\n")
         return 2
