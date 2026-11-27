@@ -75,6 +75,21 @@ def test_replies_are_attributed_to_the_run_whose_time_window_holds_them(tmp_path
     assert result["unattributed_person_calls"] == 1
 
 
+def test_a_person_total_missing_one_call_s_usage_is_marked_incomplete(tmp_path):
+    def total(entries, where):
+        where.mkdir()
+        write_run(where, 1, record([]), 100, 200)
+        write_transcript(where, entries)
+        return aggregate.aggregate(where)["person_total"]
+
+    unpriced = dict(reply(120), cost_usd=None)
+    free = dict(reply(120), cost_usd=0)
+    partial = total([reply(110), unpriced], tmp_path / "partial")
+    complete = total([reply(110), free], tmp_path / "complete")
+    assert partial["cost_usd"] == complete["cost_usd"] == 0.1
+    assert partial != complete
+
+
 def test_agents_and_skills_come_from_the_record_in_order(tmp_path):
     calls = [
         {"by": "main", "kind": "skill", "name": "entry", "text": "entry"},

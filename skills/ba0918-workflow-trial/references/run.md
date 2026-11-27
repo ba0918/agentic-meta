@@ -99,7 +99,9 @@ Write it from [templates/result.md](templates/result.md) and commit only
 
 Its top lists only the statements that apply: not finished; not isolated; personal settings not
 kept out; capabilities 未確認 (which CLI, which capability); numbers the records cannot give.
-A number the records cannot give is written 未集計 — never filled by inference. The top also
+A number the records cannot give is written 未集計 — never filled by inference. A
+person-role total that `aggregate.json` marks incomplete is written with that mark: some
+calls reported no cost or tokens, so it is a lower bound. The top also
 reports the search for calls touching the person-role instructions, the grader or the kit, and
 adds that indirect reads through the shell are not caught: the most it can say is "no touch in
 the records".

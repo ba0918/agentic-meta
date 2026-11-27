@@ -13,7 +13,8 @@ side, never from the developer's calls), and the calls whose text contains a --w
 Anything the record declares undetectable is reported as unavailable (null), never as zero;
 a record blind to subagent calls gives no count of agents launched by subagents, and its
 skills are marked as covering the main session only;
-so are the person numbers when RECORDS_DIR/person does not exist. A --person directory that
+so are the person numbers when RECORDS_DIR/person does not exist. A person-role cost or
+token total that some calls did not report is listed as incomplete. A --person directory that
 does not exist stops the run.
 """
 
@@ -50,12 +51,17 @@ def _number(text):
 
 
 def _person_summary(entries):
+    keys = ("cost_usd", "input_tokens", "output_tokens")
     out = {"replies": 0, "calls_without_reply": 0, "cost_usd": None,
            "input_tokens": None, "output_tokens": None}
+    missing = set()
     for e in entries:
         out["replies" if e.get("ok") else "calls_without_reply"] += 1
-        for key in ("cost_usd", "input_tokens", "output_tokens"):
+        for key in keys:
+            if _add(None, e.get(key)) is None:
+                missing.add(key)
             out[key] = _add(out[key], e.get(key))
+    out["incomplete"] = sorted(k for k in missing if out[k] is not None)
     return out
 
 
