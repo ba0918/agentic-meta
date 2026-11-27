@@ -1,0 +1,7 @@
+{
+  "argv": ["codex", "exec", "--json", "--ignore-user-config",
+           "--dangerously-bypass-approvals-and-sandbox", "-m", "{{model}}", "-"],
+  "stdin": true,
+  "cwd": "{{workdir}}",
+  "vars": {}
+}

@@ -1,0 +1,11 @@
+{
+  "parse": "opencode-json",
+  "first": ["opencode", "run", "--standalone", "--format", "json", "--model", "{{model}}",
+            "--file", "{{instructions}}", "{{message}}"],
+  "resume": ["opencode", "run", "--standalone", "--format", "json", "--model", "{{model}}",
+             "--session", "{{session}}", "{{message}}"],
+  "stdin": false,
+  "cwd": "{{repo}}",
+  "env": {"OPENCODE_DISABLE_CLAUDE_CODE": "1"},
+  "vars": {}
+}

@@ -1,0 +1,10 @@
+{
+  "argv": ["claude", "-p", "--model", "{{model}}", "--setting-sources", "project",
+           "--append-system-prompt-file", "{{instructions}}",
+           "--dangerously-skip-permissions",
+           "--output-format", "stream-json", "--verbose", "--forward-subagent-text",
+           "--session-id", "{{session}}", "{{prompt}}"],
+  "stdin": false,
+  "cwd": "{{workdir}}",
+  "vars": {}
+}
