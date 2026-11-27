@@ -10,7 +10,9 @@ reached through a link that leaves its directory stops the run.
 Per run it reports wall time, how the developer session ended, its cost and tokens, the
 skills read in order, the agents launched, the person role's replies (counted on the person
 side, never from the developer's calls), and the calls whose text contains a --watch string.
-Anything the record declares undetectable is reported as unavailable (null), never as zero.
+Anything the record declares undetectable is reported as unavailable (null), never as zero;
+so are the person numbers when RECORDS_DIR/person does not exist. A --person directory that
+does not exist stops the run.
 """
 
 import argparse
@@ -27,6 +29,10 @@ from record_form import add as _add  # noqa: E402
 
 class OutsideRecords(Exception):
     """A file resolved to a location outside the directory it was read from."""
+
+
+class MissingPerson(Exception):
+    """The person directory named with --person does not exist."""
 
 
 def _read(root, name):
@@ -87,11 +93,14 @@ def _developer(rec, watch, n):
 def aggregate(records, person_dir=None, watch=()):
     records = Path(records)
     if person_dir:
-        person_root = Path(person_dir)
-        text = _read(person_root, "transcript.jsonl") if person_root.exists() else None
+        if not Path(person_dir).is_dir():
+            raise MissingPerson(f"person directory {person_dir} does not exist")
+        present, text = True, _read(person_dir, "transcript.jsonl")
     else:
         text = _read(records, "person/transcript.jsonl")
+        present = (records / "person").is_dir()
     transcript = [json.loads(line) for line in (text or "").splitlines() if line.strip()]
+    summary = _person_summary if present else (lambda entries: None)
 
     numbers = sorted(int(m.group(1)) for p in records.iterdir()
                      if (m := re.fullmatch(r"run(\d+)\.start", p.name)))
@@ -111,12 +120,12 @@ def aggregate(records, person_dir=None, watch=()):
         mine = [i for i, e in enumerate(transcript)
                 if end is not None and start <= e.get("t", -1) <= end]
         attributed.update(mine)
-        run["person"] = _person_summary(transcript[i] for i in mine)
+        run["person"] = summary(transcript[i] for i in mine)
         runs.append(run)
     return {
         "runs": runs,
-        "person_total": _person_summary(transcript),
-        "unattributed_person_calls": len(transcript) - len(attributed),
+        "person_total": summary(transcript),
+        "unattributed_person_calls": len(transcript) - len(attributed) if present else None,
     }
 
 
@@ -129,7 +138,7 @@ def main(argv):
     args = parser.parse_args(argv)
     try:
         result = aggregate(args.records, args.person, args.watch)
-    except OutsideRecords as error:
+    except (OutsideRecords, MissingPerson) as error:
         sys.stderr.write(f"aggregate_records: {error}\n")
         return 2
     print(json.dumps(result, indent=2, ensure_ascii=False))
