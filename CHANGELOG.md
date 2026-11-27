@@ -18,9 +18,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   The bundled parts launch the developer, call the person role, convert Claude Code, Codex
   CLI and OpenCode session records into one form, aggregate them, and measure test quality;
   person-role calls are counted from the person's replies, so a developer retrying a call is
-  not counted twice. Confirmed so far with zero workflows through these bundled parts: the
-  first confirmation run comes after this release's implementation, and the Codex and
-  OpenCode presets have not yet been run at all.
+  not counted twice. Confirmed so far with one workflow through these bundled parts: a full
+  trial with a Claude Code developer and a Claude Code person role, isolated by a sandbox
+  wrapper. That run did not exercise the Codex and OpenCode presets, which remain unprobed.
+  A developer session that is woken again after ending its turn is recorded as a whole: every
+  final report in order, and its whole-run tokens, cost and permission denials.
 
 ## [0.3.0] - 2026-08-31
 
