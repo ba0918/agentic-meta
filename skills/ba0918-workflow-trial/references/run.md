@@ -52,8 +52,8 @@
    A hit is not always a defect. When the workflow under test tells the developer to read the
    operator's own settings — for example a workflow that keeps its optional reviewers in the
    user's instructions — and the developer reads them through the shell, that is the workflow
-   working as designed, not something to prevent. Read the hits and the developer's shell
-   calls for such reads; the result says that it happened and what was read.
+   working as designed, not something to prevent. When the hits show such a read, the result
+   says that it happened and what was read.
 
 ## Test quality
 
