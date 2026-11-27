@@ -100,6 +100,28 @@ def test_what_a_record_declares_undetectable_is_reported_unavailable_not_zero(tm
     assert run["unavailable"] == ["agents", "cost_usd", "skills", "subagent_calls"]
 
 
+def test_a_record_blind_to_subagent_calls_gives_no_number_for_agents_they_launched(tmp_path):
+    calls = [{"by": "main", "kind": "agent", "name": "general", "text": "{}"}]
+    write_run(tmp_path, 1, record(calls, undetectable=("subagent_calls",)), 0, 10)
+    agents = aggregate.aggregate(tmp_path)["runs"][0]["agents"]
+    assert agents["by_main"] == 1
+    assert not is_number(agents["by_subagents"])
+
+
+def test_a_record_blind_to_subagent_calls_marks_its_skills_as_the_main_session_only(tmp_path):
+    calls = [{"by": "main", "kind": "skill", "name": "entry", "text": "entry"}]
+    blind, full = tmp_path / "blind", tmp_path / "full"
+    blind.mkdir()
+    full.mkdir()
+    write_run(blind, 1, record(calls, undetectable=("subagent_calls",)), 0, 10)
+    write_run(full, 1, record(calls), 0, 10)
+    strip = ("agents", "unavailable")
+    seen_blind = {k: v for k, v in aggregate.aggregate(blind)["runs"][0].items() if k not in strip}
+    seen_full = {k: v for k, v in aggregate.aggregate(full)["runs"][0].items() if k not in strip}
+    assert seen_blind["skills"] == seen_full["skills"]
+    assert seen_blind != seen_full
+
+
 def test_a_missing_record_leaves_the_developer_numbers_unavailable(tmp_path):
     write_run(tmp_path, 1, None, 0, 10, exit_code=1)
     run = aggregate.aggregate(tmp_path)["runs"][0]

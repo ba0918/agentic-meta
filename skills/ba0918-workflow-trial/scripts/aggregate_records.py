@@ -11,6 +11,8 @@ Per run it reports wall time, how the developer session ended, its cost and toke
 skills read in order, the agents launched, the person role's replies (counted on the person
 side, never from the developer's calls), and the calls whose text contains a --watch string.
 Anything the record declares undetectable is reported as unavailable (null), never as zero;
+a record blind to subagent calls gives no count of agents launched by subagents, and its
+skills are marked as covering the main session only;
 so are the person numbers when RECORDS_DIR/person does not exist. A --person directory that
 does not exist stops the run.
 """
@@ -70,11 +72,13 @@ def _developer(rec, watch, n):
             hits.append({"run": n, "by": c.get("by"), "kind": c.get("kind"),
                          "name": c.get("name"), "text": (c.get("text") or "")[:300],
                          "matched": matched})
+    blind_below = "subagent_calls" in undetectable
     agents = None
     if "agents" not in undetectable:
         launched = [c for c in calls if c.get("kind") == "agent"]
         agents = {"by_main": sum(c.get("by") == "main" for c in launched),
-                  "by_subagents": sum(c.get("by") != "main" for c in launched)}
+                  "by_subagents": None if blind_below
+                  else sum(c.get("by") != "main" for c in launched)}
     skills = None
     if "skills" not in undetectable:
         skills = [{"by": c.get("by"), "name": c.get("name")}
@@ -83,6 +87,8 @@ def _developer(rec, watch, n):
         "end": rec.get("end"),
         "developer": usage,
         "skills": skills,
+        "skills_cover": None if skills is None
+        else "main session only" if blind_below else "main session and subagents",
         "agents": agents,
         "watch_hits": hits,
         "unavailable": sorted(undetectable),
@@ -113,7 +119,8 @@ def aggregate(records, person_dir=None, watch=()):
                "exit_code": int(exit_text) if exit_text is not None else None}
         raw = _read(records, f"run{n}.record.json")
         if raw is None:
-            run.update(end=None, developer=None, skills=None, agents=None, watch_hits=[],
+            run.update(end=None, developer=None, skills=None, skills_cover=None, agents=None,
+                       watch_hits=[],
                        unavailable=["record"], unrecognised_lines=None)
         else:
             run.update(_developer(json.loads(raw), list(watch), n))

@@ -88,7 +88,9 @@ calls: the developer may retry a call and the same question would count twice.
 - things the developer decided without asking that differ from the person-role instructions —
   counted even when the person role caught them later at an approval;
 - the skills read in order (from `aggregate.json`), which show the entry point the developer
-  chose.
+  chose. When `aggregate.json` marks them as the main session only, or gives
+  no count for agents launched by subagents, the result says so and writes the missing part
+  未集計.
 
 ## The result document
 
