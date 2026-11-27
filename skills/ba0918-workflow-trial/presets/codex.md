@@ -42,9 +42,9 @@ the probe run decides whether the conversion holds.
 
 | # | Capability | How it is met | Source |
 |---|---|---|---|
-| 1 | Runs without interaction | `codex exec "<message>"` | non-interactive guide |
+| 1 | Runs without interaction | `codex exec -` with the message on stdin, so a message starting with `-` is never read as an option | non-interactive guide; command reference (`PROMPT`: `-` reads stdin) |
 | 2 | Tools limited to reading | `--sandbox read-only`. How `exec` handles a command that would need approval in this mode is not documented | sandboxing page |
-| 3 | Continues the previous session | `codex exec resume <thread_id> "<message>"`, the id taken from `thread.started`. Where the other flags go relative to `resume` is not documented; the preset puts them before it | non-interactive guide |
+| 3 | Continues the previous session | `codex exec resume <thread_id> -` with the message on stdin (the command reference lists `-` for the resume prompt too), the id taken from `thread.started`. Where the other flags go relative to `resume` is not documented; the preset puts them before it | non-interactive guide |
 | 4 | Instructions from a file | `-c model_instructions_file=<path>` (a documented configuration key, replacing the built-in instructions) | configuration reference |
 | 5 | Starts without personal settings | 未確認, for the same reason as developer row 2 | — |
 

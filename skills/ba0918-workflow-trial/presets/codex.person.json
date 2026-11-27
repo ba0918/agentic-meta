@@ -2,12 +2,12 @@
   "parse": "codex-jsonl",
   "first": ["codex", "exec", "--json", "--ignore-user-config", "--sandbox", "read-only",
             "--skip-git-repo-check", "-m", "{{model}}",
-            "-c", "model_instructions_file={{instructions}}", "{{message}}"],
+            "-c", "model_instructions_file={{instructions}}", "-"],
   "resume": ["codex", "exec", "--json", "--ignore-user-config", "--sandbox", "read-only",
              "--skip-git-repo-check", "-m", "{{model}}",
              "-c", "model_instructions_file={{instructions}}", "resume", "{{session}}",
-             "{{message}}"],
-  "stdin": false,
+             "-"],
+  "stdin": true,
   "cwd": "{{repo}}",
   "vars": {}
 }

@@ -142,3 +142,24 @@ def test_the_shipped_developer_presets_load_through_the_launch_loader():
             variables.setdefault(key, "x")
         launch.expand_all(config["argv"], variables)
         launch.expand(config["cwd"], variables)
+
+
+# OpenCode documents neither stdin nor an option terminator for `run`; its presets keep the
+# text positional and its preset page marks that 未確認 for the probe run to establish.
+POSITIONAL_UNCONFIRMED = {"opencode"}
+
+
+@pytest.mark.parametrize("cli", ["claude", "codex", "opencode"])
+def test_no_shipped_preset_puts_the_text_where_a_leading_dash_reads_as_an_option(cli):
+    presets = Path(__file__).resolve().parent.parent / "presets"
+    developer = json.loads((presets / f"{cli}.developer.json").read_text(encoding="utf-8"))
+    person = json.loads((presets / f"{cli}.person.json").read_text(encoding="utf-8"))
+    lines = [(developer["argv"], developer.get("stdin"), "{{prompt}}"),
+             (person["first"], person.get("stdin"), "{{message}}"),
+             (person["resume"], person.get("stdin"), "{{message}}")]
+    for argv, stdin, text in lines:
+        if text not in argv:
+            assert stdin, f"{cli}: the text is sent neither on stdin nor as an argument"
+            continue
+        guarded = "--" in argv[:argv.index(text)]
+        assert guarded or cli in POSITIONAL_UNCONFIRMED, f"{cli}: {text} in option position"

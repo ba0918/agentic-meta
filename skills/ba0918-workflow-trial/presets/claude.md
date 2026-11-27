@@ -19,7 +19,7 @@ developer's instruction file, outside the trial repository); for the person role
 
 | # | Capability | How it is met | Source |
 |---|---|---|---|
-| 1 | Runs a request to the end without interaction | `-p` with the prompt as the last argument | `--help` |
+| 1 | Runs a request to the end without interaction | `-p` with the prompt on stdin, so a prompt starting with `-` is never read as an option | `--help` (`-p` is for pipes); headless documentation; the person role's line, used this way in the first trial run |
 | 2 | Starts without personal settings | `--setting-sources project`: personal instructions, memory and personal skills were not loaded | first trial run |
 | 3 | Reads skills in the working directory and instructions given at launch | skills under `<trial repo>/.claude/skills/` (excluded from git with `.git/info/exclude`); instructions with `--append-system-prompt-file` | first trial run; CLI reference |
 | 4 | Runs shell commands | the Bash tool, with `--dangerously-skip-permissions` | `--help` |

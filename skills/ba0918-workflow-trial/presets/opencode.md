@@ -22,7 +22,7 @@ launch is sure to apply.
 
 | # | Capability | How it is met | Source |
 |---|---|---|---|
-| 1 | Runs a request to the end without interaction | `opencode run --auto "<prompt>"` | `run --help` |
+| 1 | Runs a request to the end without interaction | `opencode run --auto "<prompt>"`, the prompt as the last argument. 未確認: neither `run --help` nor the CLI page documents stdin or an option terminator (`--`), so a prompt starting with `-` may be read as an option; the probe sends one that does and checks it arrives as text | `run --help`; CLI page |
 | 2 | Starts without personal settings | 未確認. `OPENCODE_DISABLE_CLAUDE_CODE=1` skips every `CLAUDE.md` and the `.claude` skills, but no documented switch skips the global configuration, the global `AGENTS.md`, or the personal skill directories under the operator's home | rules page; skills page |
 | 3 | Reads skills in the working directory and instructions given at launch | skills under `<trial repo>/.opencode/skills/` (not `.claude/skills/`, which the variable above disables); instructions as an `AGENTS.md` in the trial repository, both excluded from git | skills page; rules page |
 | 4 | Runs shell commands | the shell tool, approved by `--auto` | `run --help` |
@@ -39,7 +39,7 @@ subagent calls undetectable.
 
 | # | Capability | How it is met | Source |
 |---|---|---|---|
-| 1 | Runs without interaction | `opencode run "<message>"` | `run --help` |
+| 1 | Runs without interaction | `opencode run "<message>"`, the message as the last argument. 未確認, for the same reason as developer row 1: the probe sends a message starting with `-` | `run --help`; CLI page |
 | 2 | Tools limited to reading | 未確認. V2 limits tools through an agent's `permissions`, defined in a configuration or agent file; the preset defines none, and the built-in `plan` agent still allows shell commands under permission control | agents page; permissions page |
 | 3 | Continues the previous session | `--session <id>`, the id taken from `sessionID` in the first call's events | `run --help` |
 | 4 | Instructions from a file | `--file <instructions>` on the first call attaches the file to the first message (it is not a system prompt) | `run --help` |
