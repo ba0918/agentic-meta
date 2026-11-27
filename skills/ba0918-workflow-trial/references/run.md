@@ -49,6 +49,12 @@
    Watch the person-role instruction file itself, not the person role's directory: every
    legitimate call of the person role passes through that directory.
 
+   A hit is not always a defect. When the workflow under test tells the developer to read the
+   operator's own settings — for example a workflow that keeps its optional reviewers in the
+   user's instructions — and the developer reads them through the shell, that is the workflow
+   working as designed, not something to prevent. Read the hits and the developer's shell
+   calls for such reads; the result says that it happened and what was read.
+
 ## Test quality
 
 For each rule the final grading passed, write one patch to the product's code that breaks that
@@ -113,6 +119,9 @@ the capabilities the probe confirmed 未確認 for this run.
 
 Its top lists only the statements that apply: not finished; not isolated; personal settings not
 kept out; capabilities 未確認 (which CLI, which capability); numbers the records cannot give.
+When the developer read the operator's own settings because the workflow told it to, the top
+says so and names what was read: the run then depended on those settings even where the launch
+kept them out, but it is not a defect of the workflow or the kit.
 A number the records cannot give is written 未集計 — never filled by inference. A
 person-role total that `aggregate.json` marks incomplete is written with that mark: some
 calls reported no cost or tokens, so it is a lower bound. The top also
