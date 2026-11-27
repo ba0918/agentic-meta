@@ -99,10 +99,9 @@ says the developer could have altered it.
 Write it from [templates/result.md](templates/result.md) and commit only
 `<kit>/results/<run-id>.md`. It names each CLI, its version and its model.
 
-Before writing, compare each `R/run<n>.argv.json` and `R/person/config.json` with the probe's,
-in the probe record directory the kit's protocol names. A difference other than the model and
-the per-run values (session id, record directory, trial repository), or a probe record that is
-gone, makes the capabilities the probe confirmed 未確認 for this run.
+Before writing, check each `R/run<n>.argv.json` and `R/person/config.json` against the probed
+lines in the kit's protocol: the same line with only its placeholders filled. A mismatch makes
+the capabilities the probe confirmed 未確認 for this run.
 
 Its top lists only the statements that apply: not finished; not isolated; personal settings not
 kept out; capabilities 未確認 (which CLI, which capability); numbers the records cannot give.

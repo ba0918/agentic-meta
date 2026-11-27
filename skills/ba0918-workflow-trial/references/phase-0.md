@@ -121,12 +121,11 @@ the version the kit records.
 Both probes launch exactly what a run will launch: the developer through
 `scripts/launch_developer.py` with the kit's `developer.json`, isolation wrapper included, and
 the person role through an `ask-person` installed from the kit's `person.json`. Only the model
-differs. Give the probe a record directory of its own beside the runs'
-(`.agents/trials/<kit>/probe-<date>/`, untracked like them) and name it in the kit's protocol:
-when a result is written, each run's launch line (`run<N>.argv.json`) and the person role's
-installed `config.json` are compared with the probe's. A difference other than the model and
-the values that change every run (the session id, the record directory, the trial repository)
-means the probe did not test the line that ran.
+differs. The protocol's probe entry records the lines probed, in the placeholder form of the
+kit's `developer.json` and `person.json`. When a result is written, each run's launch line
+(`run<N>.argv.json`) and the person role's installed `config.json` are checked against that
+entry: the same line with only its placeholders filled. A mismatch means the probe did not
+test the line that ran.
 
 - *Personal settings kept out*: ask the probe CLI which instruction sources and skills it
   sees, and compare its answer with the names of the personal instructions and personal skills
