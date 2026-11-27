@@ -51,7 +51,7 @@ def test_cost_and_tokens_are_summed_over_steps_and_subagent_calls_are_undetectab
     assert record["session_id"] == "ses_1"
     assert record["usage"] == {"cost_usd": 0.30000000000000004, "input_tokens": 50,
                                "output_tokens": 5}
-    assert record["end"]["status"] == "success" and record["end"]["text"] == "finished"
+    assert record["end"]["status"] == "success" and record["end"]["reports"] == ["finished"]
     assert record["undetectable"] == ["subagent_calls"]
 
 

@@ -54,7 +54,8 @@ def convert(text):
                                "output_tokens": usage.get("output_tokens")}
             ok = event.get("subtype") == "success" and not event.get("is_error")
             record["end"] = {"status": "success" if ok else "error",
-                             "detail": event.get("subtype"), "text": event.get("result"),
+                             "detail": event.get("subtype"),
+                             "reports": record["end"]["reports"] + [event.get("result")],
                              "permission_denials": len(event.get("permission_denials") or [])}
         elif kind in ("user", "stream_event"):
             continue

@@ -43,8 +43,9 @@ def test_tokens_are_summed_over_turns_and_cost_is_declared_undetectable():
     record = convert_codex.convert(as_text(STREAM))
     assert record["session_id"] == "th-1"
     assert record["usage"] == {"cost_usd": None, "input_tokens": 80, "output_tokens": 7}
-    assert record["end"] == {"status": "success", "detail": "turn.completed",
-                             "text": "all done", "permission_denials": None}
+    assert record["end"]["status"] == "success"
+    assert record["end"]["reports"] == ["all done"]
+    assert record["end"]["permission_denials"] is None
     assert set(record["undetectable"]) == {"skills", "agents", "subagent_calls", "cost_usd"}
     assert record["unrecognised_lines"] == 0
 

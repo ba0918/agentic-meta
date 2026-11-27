@@ -20,10 +20,11 @@ def shell(command, by="main"):
 
 def record(calls, undetectable=(), cost=2.0, status="success"):
     return {
-        "format": "workflow-trial-record/1", "cli": "claude", "session_id": "s",
+        "format": "workflow-trial-record/2", "cli": "claude", "session_id": "s",
         "calls": calls,
         "usage": {"cost_usd": cost, "input_tokens": 10, "output_tokens": 2},
-        "end": {"status": status, "detail": status, "text": "done", "permission_denials": 0},
+        "end": {"status": status, "detail": status, "reports": ["done"],
+                "permission_denials": 0},
         "undetectable": list(undetectable), "unrecognised_lines": 0,
     }
 

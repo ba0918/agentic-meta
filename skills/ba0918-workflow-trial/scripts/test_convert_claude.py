@@ -54,8 +54,9 @@ def test_the_final_result_gives_cost_tokens_and_how_the_session_ended():
     record = convert_claude.convert(as_text(STREAM))
     assert record["cli"] == "claude" and record["session_id"] == "s-1"
     assert record["usage"] == {"cost_usd": 1.5, "input_tokens": 100, "output_tokens": 20}
-    assert record["end"] == {"status": "success", "detail": "success", "text": "done",
-                             "permission_denials": 1}
+    assert record["end"]["status"] == "success" and record["end"]["detail"] == "success"
+    assert record["end"]["reports"] == ["done"]
+    assert record["end"]["permission_denials"] == 1
     assert record["undetectable"] == []
     assert record["unrecognised_lines"] == 0
 
@@ -73,6 +74,46 @@ def test_an_error_result_is_recorded_as_an_error_end():
     assert record["end"]["detail"] == "error_max_turns"
 
 
+def result(text, cost, since, denials=0, subtype="success"):
+    """A result line; `since` is this continuation's share of the whole run's usage."""
+    return {"type": "result", "subtype": subtype, "is_error": subtype != "success",
+            "session_id": "s-2", "result": text, "total_cost_usd": cost,
+            "permission_denials": [{"tool_name": "Bash"}] * denials,
+            "usage": {"input_tokens": 1, "output_tokens": 1}, "since": since}
+
+
+def cumulative(results):
+    """Give each result the running total of usage per model, as the CLI reports it."""
+    total, out = {}, []
+    for r in results:
+        for model, (i, o) in r.pop("since").items():
+            ti, to = total.get(model, (0, 0))
+            total[model] = (ti + i, to + o)
+        r["modelUsage"] = {m: {"inputTokens": i, "outputTokens": o, "costUSD": 0.0}
+                           for m, (i, o) in total.items()}
+        out.append(r)
+    return out
+
+
+def woken_again_stream():
+    """A developer that ended its turn with a background subagent running and was woken twice."""
+    results = cumulative([
+        result("waiting for the reviewer", 1.0, {"model-a": (50, 400), "model-b": (30, 300)}),
+        result("reviewer reported; fixing", 1.4, {"model-a": (10, 80)}, denials=1),
+        result("all requests done", 1.6, {"model-a": (5, 20)}),
+    ])
+    return [STREAM[0], tool_use("Agent", {"subagent_type": "general-purpose"}), results[0],
+            {"type": "user", "message": {"content": []}}, results[1],
+            tool_use("Bash", {"command": "git commit"}), results[2]]
+
+
+def test_every_final_report_of_a_woken_again_session_is_kept_in_order():
+    record = convert_claude.convert(as_text(woken_again_stream()))
+    assert record["end"]["reports"] == ["waiting for the reviewer",
+                                        "reviewer reported; fixing", "all requests done"]
+    assert record["end"]["status"] == "success"
+
+
 def test_lines_of_an_unknown_shape_are_counted_not_dropped_silently():
     record = convert_claude.convert(as_text(STREAM) + "garbage\n" + json.dumps([1]) + "\n")
     assert record["unrecognised_lines"] == 2
@@ -83,4 +124,4 @@ def test_the_command_line_writes_the_record_to_the_named_file(tmp_path):
     src.write_text(as_text(STREAM), encoding="utf-8")
     dst = tmp_path / "run1.record.json"
     assert convert_claude.main([str(src), str(dst)]) == 0
-    assert json.loads(dst.read_text(encoding="utf-8"))["format"] == "workflow-trial-record/1"
+    assert json.loads(dst.read_text(encoding="utf-8"))["format"] == "workflow-trial-record/2"

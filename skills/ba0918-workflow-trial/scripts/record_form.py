@@ -2,7 +2,7 @@
 
 A record is one JSON object per developer run:
 
-  format              "workflow-trial-record/1"
+  format              "workflow-trial-record/2"
   cli                 which CLI produced the session record
   session_id          the session's id as the CLI reported it, or null
   calls               every tool call in order: {by, kind, name, text}
@@ -10,7 +10,10 @@ A record is one JSON object per developer run:
                         kind  "skill" (name = the skill), "agent" (a subagent launched),
                               "shell" (text = the command), or "tool" (anything else)
   usage               {cost_usd, input_tokens, output_tokens}; null where not reported
-  end                 {status: success|error|unknown, detail, text, permission_denials}
+  end                 {status: success|error|unknown, detail, reports, permission_denials}
+                        reports  every final report the developer gave, in order: a session
+                                 woken again after ending its turn (a background subagent or a
+                                 timer finishing) reports once per continuation
   undetectable        what this CLI's record cannot show: any of skills, agents,
                       subagent_calls, cost_usd, tokens
   unrecognised_lines  lines the converter could not read; non-zero means the CLI's format moved
@@ -20,7 +23,7 @@ import json
 import sys
 from pathlib import Path
 
-FORMAT = "workflow-trial-record/1"
+FORMAT = "workflow-trial-record/2"
 DETECTABLE = ("skills", "agents", "subagent_calls", "cost_usd", "tokens")
 
 
@@ -34,7 +37,7 @@ def new_record(cli, undetectable=()):
         "session_id": None,
         "calls": [],
         "usage": {"cost_usd": None, "input_tokens": None, "output_tokens": None},
-        "end": {"status": "unknown", "detail": None, "text": None, "permission_denials": None},
+        "end": {"status": "unknown", "detail": None, "reports": [], "permission_denials": None},
         "undetectable": list(undetectable),
         "unrecognised_lines": 0,
     }
@@ -42,6 +45,11 @@ def new_record(cli, undetectable=()):
 
 def call(by, kind, name, text):
     return {"by": by, "kind": kind, "name": name, "text": text}
+
+
+def last_report(text):
+    """The reports of a CLI whose session ends once: its last message, when it gave one."""
+    return [] if text is None else [text]
 
 
 def input_text(value):

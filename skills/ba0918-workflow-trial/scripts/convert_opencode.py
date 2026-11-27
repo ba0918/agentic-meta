@@ -55,9 +55,11 @@ def convert(text):
         elif kind not in KNOWN_EVENTS:
             record["unrecognised_lines"] += 1
     if failed:
-        record["end"].update(status="error", detail="error", text=last_text)
+        record["end"].update(status="error", detail="error",
+                             reports=rf.last_report(last_text))
     elif steps:
-        record["end"].update(status="success", detail="step_finish", text=last_text)
+        record["end"].update(status="success", detail="step_finish",
+                             reports=rf.last_report(last_text))
     return record
 
 
