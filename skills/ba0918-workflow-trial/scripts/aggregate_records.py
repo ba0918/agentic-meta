@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Count the mechanical numbers of one trial from its record directory.
+
+usage: aggregate_records.py RECORDS_DIR [--person DIR] [--watch TEXT]...
+
+Reads, and reads nothing but: RECORDS_DIR/run<N>.{start,end,exit,record.json} and the person
+role's transcript.jsonl (RECORDS_DIR/person unless --person names the directory). A file
+reached through a link that leaves its directory stops the run.
+
+Per run it reports wall time, how the developer session ended, its cost and tokens, the
+skills read in order, the agents launched, the person role's replies (counted on the person
+side, never from the developer's calls), and the calls whose text contains a --watch string.
+Anything the record declares undetectable is reported as unavailable (null), never as zero.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from record_form import add as _add  # noqa: E402
+
+
+class OutsideRecords(Exception):
+    """A file resolved to a location outside the directory it was read from."""
+
+
+def _read(root, name):
+    root = Path(root).resolve()
+    path = (root / name).resolve()
+    if root not in path.parents:
+        raise OutsideRecords(f"{root / name} resolves outside {root}")
+    return path.read_text(encoding="utf-8") if path.exists() else None
+
+
+def _number(text):
+    return float(text.strip()) if text is not None else None
+
+
+def _person_summary(entries):
+    out = {"replies": 0, "calls_without_reply": 0, "cost_usd": None,
+           "input_tokens": None, "output_tokens": None}
+    for e in entries:
+        out["replies" if e.get("ok") else "calls_without_reply"] += 1
+        for key in ("cost_usd", "input_tokens", "output_tokens"):
+            out[key] = _add(out[key], e.get(key))
+    return out
+
+
+def _developer(rec, watch, n):
+    undetectable = set(rec.get("undetectable") or [])
+    calls = rec.get("calls") or []
+    usage = dict(rec.get("usage") or {})
+    for key in ("cost_usd", "input_tokens", "output_tokens"):
+        usage.setdefault(key, None)
+    hits = []
+    for c in calls:
+        matched = [w for w in watch if w in (c.get("text") or "")]
+        if matched:
+            hits.append({"run": n, "by": c.get("by"), "kind": c.get("kind"),
+                         "name": c.get("name"), "text": (c.get("text") or "")[:300],
+                         "matched": matched})
+    agents = None
+    if "agents" not in undetectable:
+        launched = [c for c in calls if c.get("kind") == "agent"]
+        agents = {"by_main": sum(c.get("by") == "main" for c in launched),
+                  "by_subagents": sum(c.get("by") != "main" for c in launched)}
+    skills = None
+    if "skills" not in undetectable:
+        skills = [{"by": c.get("by"), "name": c.get("name")}
+                  for c in calls if c.get("kind") == "skill"]
+    return {
+        "end": rec.get("end"),
+        "developer": usage,
+        "skills": skills,
+        "agents": agents,
+        "watch_hits": hits,
+        "unavailable": sorted(undetectable),
+        "unrecognised_lines": rec.get("unrecognised_lines", 0),
+    }
+
+
+def aggregate(records, person_dir=None, watch=()):
+    records = Path(records)
+    person_root = Path(person_dir) if person_dir else records / "person"
+    text = _read(person_root, "transcript.jsonl") if person_root.exists() else None
+    transcript = [json.loads(line) for line in (text or "").splitlines() if line.strip()]
+
+    numbers = sorted(int(m.group(1)) for p in records.iterdir()
+                     if (m := re.fullmatch(r"run(\d+)\.start", p.name)))
+    runs, attributed = [], set()
+    for n in numbers:
+        start = _number(_read(records, f"run{n}.start"))
+        end = _number(_read(records, f"run{n}.end"))
+        exit_text = _read(records, f"run{n}.exit")
+        run = {"run": n, "seconds": end - start if end is not None else None,
+               "exit_code": int(exit_text) if exit_text is not None else None}
+        raw = _read(records, f"run{n}.record.json")
+        if raw is None:
+            run.update(end=None, developer=None, skills=None, agents=None, watch_hits=[],
+                       unavailable=["record"], unrecognised_lines=None)
+        else:
+            run.update(_developer(json.loads(raw), list(watch), n))
+        mine = [i for i, e in enumerate(transcript)
+                if end is not None and start <= e.get("t", -1) <= end]
+        attributed.update(mine)
+        run["person"] = _person_summary(transcript[i] for i in mine)
+        runs.append(run)
+    return {
+        "runs": runs,
+        "person_total": _person_summary(transcript),
+        "unattributed_person_calls": len(transcript) - len(attributed),
+    }
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("records")
+    parser.add_argument("--person")
+    parser.add_argument("--watch", action="append", default=[])
+    args = parser.parse_args(argv)
+    try:
+        result = aggregate(args.records, args.person, args.watch)
+    except OutsideRecords as error:
+        sys.stderr.write(f"aggregate_records: {error}\n")
+        return 2
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
