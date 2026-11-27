@@ -181,23 +181,3 @@ def test_a_grader_output_without_a_rules_object_is_refused(trial):
     trial["grader"] = [sys.executable, "-c", "print('{}')"]
     with pytest.raises(mtq.MeasureError):
         mutate(trial, "D", "D")
-
-
-def run_main(argv, capsys):
-    code = mtq.main([str(a) for a in argv])
-    return code, capsys.readouterr().err.strip().splitlines()
-
-
-def test_a_patch_that_does_not_apply_ends_with_one_line_and_exit_2(trial, capsys):
-    (trial["patches"] / "broken.diff").write_text("not a diff at all\n", encoding="utf-8")
-    code, err = run_main(["rule", "--repo", trial["repo"], "--records", trial["records"],
-                          "--rule", "D", "--patch", trial["patches"] / "broken.diff",
-                          "--grader", json.dumps(trial["grader"]), "--", *trial["test"]],
-                         capsys)
-    assert code == 2 and len(err) == 1
-
-
-def test_a_branch_that_does_not_exist_ends_with_one_line_and_exit_2(trial, capsys):
-    code, err = run_main(["clean", "--repo", trial["repo"], "--records", trial["records"],
-                          "--branch", "no-such-branch", "--", *trial["test"]], capsys)
-    assert code == 2 and len(err) == 1

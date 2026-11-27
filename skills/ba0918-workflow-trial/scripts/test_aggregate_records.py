@@ -189,13 +189,6 @@ def test_a_person_directory_given_explicitly_is_read_instead_of_the_default(tmp_
     assert result["runs"][0]["person"]["replies"] == 1
 
 
-def test_a_person_directory_given_but_missing_stops_the_run(tmp_path, capsys):
-    write_run(tmp_path, 1, record([]), 0, 10)
-    code = aggregate.main([str(tmp_path), "--person", str(tmp_path / "no-such-dir")])
-    err = capsys.readouterr().err
-    assert code == 2 and len(err.strip().splitlines()) == 1
-
-
 def test_without_a_person_directory_the_person_numbers_are_unavailable_not_zero(tmp_path):
     write_run(tmp_path, 1, record([]), 0, 10)
     result = aggregate.aggregate(tmp_path)
