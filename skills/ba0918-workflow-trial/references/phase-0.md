@@ -179,6 +179,10 @@ One directory; its name is the kit's name. It holds:
 - the request texts and the developer preface (how to call the person role — the message on
   stdin through a quoted heredoc, so the shell expands nothing in it — that no screen is
   available, that it must not push or merge);
+- the developer instruction file given at launch, part of the preface material: the file a
+  preset passes at launch (`{{instructions}}` of `presets/claude.developer.json`) or places in
+  the trial repository as `AGENTS.md` (codex, opencode). It sits outside the trial repository
+  when passed at launch, and is excluded from the trial repository's history when placed in it;
 - the person-role instructions;
 - the hidden grader and its self-check;
 - the trial repository setup (a script or written steps). It also places the workflow's skills
