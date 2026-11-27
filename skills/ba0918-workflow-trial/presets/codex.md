@@ -48,5 +48,5 @@ the probe run decides whether the conversion holds.
 | 4 | Instructions from a file | `-c model_instructions_file=<path>` (a documented configuration key, replacing the built-in instructions) | configuration reference |
 | 5 | Starts without personal settings | 未確認, for the same reason as developer row 2 | — |
 
-On this machine the user starts `codex` only through a sandbox wrapper of their own; that
-wrapper belongs in the kit's launch line, not in this preset.
+An operator who starts `codex` only through a sandbox wrapper of their own puts that wrapper
+in the kit's launch line, not in this preset.

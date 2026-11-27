@@ -17,8 +17,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   kit is built and approved once per workflow, then rerun after each revision to compare.
   The bundled parts launch the developer, call the person role, convert Claude Code, Codex
   CLI and OpenCode session records into one form, aggregate them, and measure test quality;
-  person-role calls are counted from the person's replies, so a developer retrying a call no
-  longer counts twice. Confirmed so far with zero workflows through these bundled parts: the
+  person-role calls are counted from the person's replies, so a developer retrying a call is
+  not counted twice. Confirmed so far with zero workflows through these bundled parts: the
   first confirmation run comes after this release's implementation, and the Codex and
   OpenCode presets have not yet been run at all.
 

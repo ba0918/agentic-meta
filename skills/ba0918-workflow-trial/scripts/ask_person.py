@@ -8,8 +8,13 @@ usage:
 `install` copies this file into DIR together with the merged configuration and an executable
 `DIR/ask-person` wrapper, so the developer can reach the person role even where the skill
 directory is hidden from it. `ask` keeps one person-role session per DIR: the first call starts
-it, later calls resume it. Every call, answered or not, is appended to DIR/transcript.jsonl;
-the number of replies is counted from that file and nowhere else.
+it, later calls resume it. Every call that returns, answered or not, is appended to
+DIR/transcript.jsonl (a call killed mid-flight leaves no line); the number of replies is
+counted from that file and nowhere else.
+
+DIR/config.json keys: "parse" (claude-json, codex-jsonl, opencode-json, or text: stdout is the
+reply), "first" and "resume" (argv), "stdin" (send the message on stdin), "cwd", "env",
+"vars". Placeholders are {{name}}; built-ins are message, session and home.
 
 This file is deliberately standalone (standard library only): it is copied, not imported.
 """

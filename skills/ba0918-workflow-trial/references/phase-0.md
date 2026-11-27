@@ -107,7 +107,9 @@ The person role's CLI needs five; one lacking 1, 3 or 4 cannot be chosen.
 For `claude`, `codex` and `opencode`, start from `presets/<cli>.md`, which records how each
 capability is met, the version it was checked against, and the rows that are 未確認. For any
 other CLI, read its `--help` and public documentation, and write a converter into the kit that
-produces the record form described in `scripts/record_form.py`.
+produces the record form described in `scripts/record_form.py`. For its person role, the
+configuration keys are described at the top of `scripts/ask_person.py`; `"parse": "text"`
+takes the CLI's whole stdout as the reply.
 
 Write the chosen launch lines into the kit as `developer.json` and `person.json` (start from
 `presets/<cli>.developer.json` and `presets/<cli>.person.json`; an isolation wrapper is
