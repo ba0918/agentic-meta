@@ -167,7 +167,8 @@ Probe the chosen means with a short run and check two things:
 - the developer can write only to the trial repository and the person role's workspace.
 
 The developer's shell calls the person role, so the person-role instructions and session must
-sit where the isolated developer can reach them — the developer can therefore read the
+sit where the isolated developer can reach them — the copy of the instructions in the person
+role's workspace ([the kit](#8-the-kit)) — and the developer can therefore read the
 instructions, and can read and alter the person-side transcript in that workspace. With or
 without isolation, the run searches the developer's records for calls that touch the
 person-role instructions, the grader or the kit, and the result reports it.
@@ -193,11 +194,24 @@ One directory; its name is the kit's name. It holds:
 - the hidden grader and its self-check;
 - the trial repository setup (a script or written steps). It also places the workflow's skills
   — copied, untracked and excluded from the trial repository's history — and installs the
-  person role:
-  `python3 <this skill>/scripts/ask_person.py install --home <records>/person --config <kit>/person.json --var model=<model> --var repo=<trial repo> --var instructions=<path>`.
-  The person role runs from the developer's shell, whose working directory is the trial
-  repository, so give `repo` and `instructions` as absolute paths (the script makes the home
-  absolute itself);
+  person role. The person role runs from the developer's shell, so under isolation it sees only
+  what the developer sees, and the kit is hidden from the developer: the setup first copies
+  the person-role instructions into the person role's workspace, `<records>/person/`, and
+  installs from that copy:
+
+  ```sh
+  mkdir -p <records>/person
+  cp <kit>/<person instructions> <records>/person/
+  python3 <this skill>/scripts/ask_person.py install --home <records>/person \
+    --config <kit>/person.json --var model=<model> --var repo=<trial repo> \
+    --var instructions=<records>/person/<person instructions>
+  ```
+
+  These are the variables the bundled `person.json` presets use; a kit's `person.json` that
+  names more placeholders gets one `--var` for each. Every value that is a path is given
+  absolute, because the person role runs with the trial repository as its working directory:
+  `install` refuses a relative value that names a file or directory from the directory it is
+  called from (it makes the home absolute itself);
 - `developer.json`, `person.json`, and a converter for a CLI without a preset;
 - `results/`, where result documents go.
 

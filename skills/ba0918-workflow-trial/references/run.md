@@ -21,6 +21,10 @@
    python3 S/scripts/convert_<cli>.py R/run<n>.stdout R/run<n>.record.json
    ```
 
+   A `--var` value that is a path is given absolute: the CLI runs in another working
+   directory, and the launcher refuses a relative value that names a file or directory from
+   the directory it is called from.
+
    The host sends only the kit's preface and request text, and stays silent until the session
    ends. A step the workflow normally does on a screen (answering in a browser, approving a
    diff on a page) is done in the conversation instead; the result marks it as outside what
@@ -34,7 +38,7 @@
 7. Aggregate, measure test quality, and write the result.
 
    ```sh
-   python3 S/scripts/aggregate_records.py R --watch <person instructions path> \
+   python3 S/scripts/aggregate_records.py R --watch R/person/<person instructions> \
      --watch <grader path> --watch <kit path> > R/aggregate.json
    ```
 

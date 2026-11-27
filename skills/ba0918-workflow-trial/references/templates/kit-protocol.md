@@ -123,7 +123,9 @@ without isolation" and why.>
 
 ## Host procedure
 
-1. Setup: `<command>`; it prints the record directory.
+1. Setup: `<command>`; it prints the record directory. It copies the person-role instructions
+   into the person role's workspace and installs the person role from that copy, every path
+   absolute: `<install line with every --var>`.
 2. Self-checks: grader self-check; <person-role spot check, if any>.
 3. For each request: launch, convert, merge, grade (<commands>).
 4. Aggregate, measure test quality, read the transcript, write `results/<run-id>.md`.
