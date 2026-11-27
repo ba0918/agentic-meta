@@ -1,4 +1,4 @@
-"""The scripts that import record_form leave no bytecode in the directory they run from."""
+"""The bundled scripts leave no bytecode in the directory they run from."""
 
 import os
 from pathlib import Path
@@ -19,9 +19,7 @@ HERE = Path(__file__).resolve().parent
 ])
 def test_running_a_script_writes_no_pycache_beside_it(tmp_path, script, args):
     copy = tmp_path / "skill" / "scripts"
-    copy.mkdir(parents=True)
-    for name in (script, "record_form.py"):
-        shutil.copyfile(HERE / name, copy / name)
+    shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("test_*", "__pycache__"))
     work = tmp_path / "work"
     (work / "records").mkdir(parents=True)
     (work / "in.txt").write_text("", encoding="utf-8")
