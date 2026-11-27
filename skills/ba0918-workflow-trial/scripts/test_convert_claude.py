@@ -28,7 +28,8 @@ STREAM = [
     {"type": "user", "message": {"content": [{"type": "tool_result", "content": "ok"}]}},
     {"type": "result", "subtype": "success", "is_error": False, "session_id": "s-1",
      "total_cost_usd": 1.5, "result": "done", "permission_denials": [{"tool": "x"}],
-     "usage": {"input_tokens": 100, "output_tokens": 20}},
+     "usage": {"input_tokens": 100, "output_tokens": 20},
+     "modelUsage": {"model-a": {"inputTokens": 130, "outputTokens": 45, "costUSD": 1.5}}},
 ]
 
 
@@ -53,7 +54,7 @@ def test_calls_are_kept_in_order_and_split_between_main_session_and_subagents():
 def test_the_final_result_gives_cost_tokens_and_how_the_session_ended():
     record = convert_claude.convert(as_text(STREAM))
     assert record["cli"] == "claude" and record["session_id"] == "s-1"
-    assert record["usage"] == {"cost_usd": 1.5, "input_tokens": 100, "output_tokens": 20}
+    assert record["usage"] == {"cost_usd": 1.5, "input_tokens": 130, "output_tokens": 45}
     assert record["end"]["status"] == "success" and record["end"]["detail"] == "success"
     assert record["end"]["reports"] == ["done"]
     assert record["end"]["permission_denials"] == 1
@@ -112,6 +113,26 @@ def test_every_final_report_of_a_woken_again_session_is_kept_in_order():
     assert record["end"]["reports"] == ["waiting for the reviewer",
                                         "reviewer reported; fixing", "all requests done"]
     assert record["end"]["status"] == "success"
+
+
+def test_tokens_and_cost_cover_the_whole_run_across_continuations_and_models():
+    record = convert_claude.convert(as_text(woken_again_stream()))
+    assert record["usage"] == {"cost_usd": 1.6, "input_tokens": 95, "output_tokens": 800}
+    assert "tokens" not in record["undetectable"]
+
+
+def test_permission_denials_are_counted_over_every_continuation():
+    record = convert_claude.convert(as_text(woken_again_stream()))
+    assert record["end"]["permission_denials"] == 1
+
+
+def test_tokens_are_undetectable_when_the_result_gives_no_whole_run_total():
+    stream = [dict(e) for e in woken_again_stream()]
+    del stream[-1]["modelUsage"]
+    record = convert_claude.convert(as_text(stream))
+    assert record["usage"]["input_tokens"] is None and record["usage"]["output_tokens"] is None
+    assert "tokens" in record["undetectable"]
+    assert record["usage"]["cost_usd"] == 1.6
 
 
 def test_lines_of_an_unknown_shape_are_counted_not_dropped_silently():

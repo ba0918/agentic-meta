@@ -5,6 +5,13 @@ usage: convert_claude.py RUN_STDOUT RECORD_JSON
 
 Messages whose parent_tool_use_id is set come from a subagent (or a forked skill).
 
+A session that ends its turn while a background subagent or a timer is still running is woken
+again and emits one `result` per continuation. Every result's report is kept. Cost and tokens
+come from the last result, whose `total_cost_usd` and `modelUsage` are running totals of the
+whole session, subagents included; its `usage` covers only that continuation of the main
+session, so it is never used. A last result without `modelUsage` gives no whole-run token
+total, and tokens are declared undetectable rather than reported in part.
+
 Limit: a skill counts as read only when it is loaded through the Skill tool. A skill whose
 SKILL.md is opened with Read or a shell command is recorded as that tool call, not as a
 skill, so the skills list can miss it.
@@ -34,8 +41,21 @@ def _call(block, by):
     return rf.call(by, "tool", name, rf.input_text(inp))
 
 
+def _whole_run_tokens(model_usage):
+    """Sum the running per-model totals; None when the result carries none."""
+    if not isinstance(model_usage, dict) or not model_usage:
+        return None
+    totals = {"input_tokens": None, "output_tokens": None}
+    for usage in model_usage.values():
+        usage = usage if isinstance(usage, dict) else {}
+        totals["input_tokens"] = rf.add(totals["input_tokens"], usage.get("inputTokens"))
+        totals["output_tokens"] = rf.add(totals["output_tokens"], usage.get("outputTokens"))
+    return totals
+
+
 def convert(text):
     record = rf.new_record("claude")
+    tokens = None
     for event in rf.json_events(text, record):
         kind = event.get("type")
         if kind == "system":
@@ -47,20 +67,24 @@ def convert(text):
                 if isinstance(block, dict) and block.get("type") == "tool_use":
                     record["calls"].append(_call(block, by))
         elif kind == "result":
-            usage = event.get("usage") or {}
             record["session_id"] = event.get("session_id") or record["session_id"]
-            record["usage"] = {"cost_usd": event.get("total_cost_usd"),
-                               "input_tokens": usage.get("input_tokens"),
-                               "output_tokens": usage.get("output_tokens")}
+            record["usage"]["cost_usd"] = event.get("total_cost_usd")
+            tokens = _whole_run_tokens(event.get("modelUsage"))
             ok = event.get("subtype") == "success" and not event.get("is_error")
+            denials = len(event.get("permission_denials") or [])
             record["end"] = {"status": "success" if ok else "error",
                              "detail": event.get("subtype"),
                              "reports": record["end"]["reports"] + [event.get("result")],
-                             "permission_denials": len(event.get("permission_denials") or [])}
+                             "permission_denials": (record["end"]["permission_denials"] or 0)
+                             + denials}
         elif kind in ("user", "stream_event"):
             continue
         else:
             record["unrecognised_lines"] += 1
+    if tokens is not None:
+        record["usage"].update(tokens)
+    elif record["end"]["status"] != "unknown":
+        record["undetectable"].append("tokens")
     return record
 
 
