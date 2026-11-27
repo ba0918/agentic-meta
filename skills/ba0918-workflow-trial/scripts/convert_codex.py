@@ -11,6 +11,8 @@ undetectable rather than estimated.
 import os
 import sys
 
+# Importing record_form would otherwise leave a __pycache__ in the installed skill.
+sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import record_form as rf

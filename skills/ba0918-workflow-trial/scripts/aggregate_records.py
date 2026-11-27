@@ -25,6 +25,8 @@ import re
 import sys
 from pathlib import Path
 
+# Importing record_form would otherwise leave a __pycache__ in the installed skill.
+sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from record_form import add as _add  # noqa: E402
