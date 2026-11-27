@@ -122,7 +122,10 @@ Both probes launch exactly what a run will launch: the developer through
 `scripts/launch_developer.py` with the kit's `developer.json`, isolation wrapper included, and
 the person role through an `ask-person` installed from the kit's `person.json`. Only the model
 differs. The protocol's probe entry records the lines probed, in the placeholder form of the
-kit's `developer.json` and `person.json`. When a result is written, each run's launch line
+kit's `developer.json` and `person.json`. A probe has its own record directory,
+`.agents/trials/<kit>/<run-id>-probe/`, and its request text is written there, not into the
+kit: the kit is approved as it stands, and a file added to it would be a kit change. When a
+result is written, each run's launch line
 (`run<N>.argv.json`) and the person role's installed `config.json` are checked against that
 entry: the same line with only its placeholders filled. A mismatch means the probe did not
 test the line that ran.

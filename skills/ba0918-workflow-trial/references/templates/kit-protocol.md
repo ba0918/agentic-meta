@@ -109,7 +109,8 @@ For each role, every required capability with how it is met or 未確認:
 | Person role | 4 | Instructions from a file | | |
 | Person role | 5 | Starts without personal settings | | |
 
-Probes: <date, CLI versions, cheap model used; launched through `launch_developer.py` with
+Probes: <date, CLI versions, cheap model used; the probe's record directory, which holds its
+request text; launched through `launch_developer.py` with
 this kit's `developer.json` and an `ask-person` installed from its `person.json`; the probed
 lines, in their placeholder form; personal-settings check result; record check (person-role calls, the named
 skill, one subagent): expected numbers and the numbers the aggregation returned>.
