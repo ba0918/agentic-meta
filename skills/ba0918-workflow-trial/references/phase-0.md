@@ -135,6 +135,12 @@ test the line that ran.
   convert and aggregate the records and check that the same numbers come back. An agent count
   the probe could not confirm is 未確認 in the kit's protocol, and the result writes agents
   未集計 for that CLI.
+- *A message starting with `-`*: for a person-role line that passes the message as an
+  argument, one probe question starts with `-`, and the person role must receive it as text
+  and answer it. The developer's prompt needs no such probe: `launch_developer.py` sends the
+  kit's preface first, then a blank line and the request, so the prompt starts with the
+  preface — which must not start with `-` while the developer line's handling of it is
+  未確認.
 
 Any capability without a way to meet it, or that the probe could not confirm, is written
 未確認 in that CLI's column of the kit's protocol. The CLI can still be used; the result

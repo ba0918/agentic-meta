@@ -19,7 +19,7 @@ developer's instruction file, outside the trial repository); for the person role
 
 | # | Capability | How it is met | Source |
 |---|---|---|---|
-| 1 | Runs a request to the end without interaction | `-p` with the prompt on stdin and none on the command line, so a prompt starting with `-` is never read as an option. The person role's line was used this way in the first trial run; the developer line has not been run on stdin, so the probe confirms it with a request starting with `-` | `--help` (`-p` is for pipes); headless documentation (non-interactive mode reads stdin) |
+| 1 | Runs a request to the end without interaction | `-p` with the prompt on stdin and none on the command line, so no text of the prompt is read as an option. The prompt `scripts/launch_developer.py` sends is the kit's preface, a blank line, then the request. The person role's line was used this way in the first trial run; the developer line has not been run on stdin, so the probe's ordinary run is what confirms it | `--help` (`-p` is for pipes); headless documentation (non-interactive mode reads stdin) |
 | 2 | Starts without personal settings | `--setting-sources project`: personal instructions, memory and personal skills were not loaded | first trial run |
 | 3 | Reads skills in the working directory and instructions given at launch | skills under `<trial repo>/.claude/skills/` (excluded from git with `.git/info/exclude`); instructions with `--append-system-prompt-file` | first trial run; CLI reference |
 | 4 | Runs shell commands | the Bash tool, with `--dangerously-skip-permissions` | `--help` |
