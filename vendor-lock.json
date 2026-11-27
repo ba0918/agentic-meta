@@ -24,6 +24,9 @@
     ],
     "ba0918-trigger-eval": [
       "fixture-contract"
+    ],
+    "ba0918-workflow-trial": [
+      "fixture-contract"
     ]
   },
   "resolutions": {
