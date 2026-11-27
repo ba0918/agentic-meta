@@ -140,6 +140,21 @@ def test_lines_of_an_unknown_shape_are_counted_not_dropped_silently():
     assert record["unrecognised_lines"] == 2
 
 
+def test_rate_limit_progress_and_wakeup_events_are_not_counted_as_unrecognised():
+    noise = [{"type": "rate_limit_event", "rate_limit_info": {"status": "allowed"}},
+             {"type": "tool_progress", "tool_name": "Agent", "heartbeat": True},
+             {"type": "command_lifecycle", "state": "started", "wakeup_source": "loop_wakeup"},
+             {"type": "command_lifecycle", "state": "completed"}]
+    record = convert_claude.convert(as_text(STREAM[:1] + noise + STREAM[1:]))
+    assert record["unrecognised_lines"] == 0
+    assert len(record["calls"]) == 5
+
+
+def test_an_event_type_never_seen_before_is_still_counted():
+    record = convert_claude.convert(as_text(STREAM + [{"type": "brand_new_event"}]))
+    assert record["unrecognised_lines"] == 1
+
+
 def test_the_command_line_writes_the_record_to_the_named_file(tmp_path):
     src = tmp_path / "run1.stdout"
     src.write_text(as_text(STREAM), encoding="utf-8")

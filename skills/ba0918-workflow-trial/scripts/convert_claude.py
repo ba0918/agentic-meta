@@ -27,6 +27,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import record_form as rf
 
 SUBAGENT_TOOLS = ("Agent", "Task")
+# Read for nothing: tool results, partial messages, the account's rate-limit status, heartbeats
+# of a tool still running (its call is already in the assistant message), and the start and end
+# of a scheduled wakeup (the continuation it starts shows in its own messages and result).
+IGNORED_EVENTS = ("user", "stream_event", "rate_limit_event", "tool_progress",
+                  "command_lifecycle")
 
 
 def _call(block, by):
@@ -77,7 +82,7 @@ def convert(text):
                              "reports": record["end"]["reports"] + [event.get("result")],
                              "permission_denials": (record["end"]["permission_denials"] or 0)
                              + denials}
-        elif kind in ("user", "stream_event"):
+        elif kind in IGNORED_EVENTS:
             continue
         else:
             record["unrecognised_lines"] += 1
