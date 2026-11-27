@@ -112,8 +112,8 @@ For each role, every required capability with how it is met or 未確認:
 
 Probes: <date, CLI versions, cheap model used, the probe's record directory; launched through
 `launch_developer.py` with this kit's `developer.json` and an `ask-person` installed from its
-`person.json`; personal-settings check result; record check: expected numbers and the numbers
-the aggregation returned>.
+`person.json`; personal-settings check result; record check (person-role calls, the named
+skill, one subagent): expected numbers and the numbers the aggregation returned>.
 
 ## Isolation
 

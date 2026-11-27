@@ -133,8 +133,10 @@ means the probe did not test the line that ran.
   sees, and compare its answer with the names of the personal instructions and personal skills
   loaded in the host's own session. Write no marker into the operator's settings to test this.
 - *Records read correctly*: run a probe whose answer is known — instruct it to call the person
-  role a fixed number of times and to read one named skill — then convert and aggregate the
-  records and check that the same numbers come back.
+  role a fixed number of times, to read one named skill, and to launch one subagent — then
+  convert and aggregate the records and check that the same numbers come back. An agent count
+  the probe could not confirm is 未確認 in the kit's protocol, and the result writes agents
+  未集計 for that CLI.
 
 Any capability without a way to meet it, or that the probe could not confirm, is written
 未確認 in that CLI's column of the kit's protocol. The CLI can still be used; the result
