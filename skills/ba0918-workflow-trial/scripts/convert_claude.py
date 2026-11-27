@@ -8,9 +8,10 @@ Messages whose parent_tool_use_id is set come from a subagent (or a forked skill
 A session that ends its turn while a background subagent or a timer is still running is woken
 again and emits one `result` per continuation. Every result's report is kept. Cost and tokens
 come from the last result, whose `total_cost_usd` and `modelUsage` are running totals of the
-whole session, subagents included; its `usage` covers only that continuation of the main
-session, so it is never used. A last result without `modelUsage` gives no whole-run token
-total, and tokens are declared undetectable rather than reported in part.
+whole session, subagents included (each result's own `usage` is smaller whenever a subagent ran
+or an earlier continuation exists, so it is never used). A last result without `modelUsage`,
+or with a model missing a count, gives no whole-run token total, and tokens are declared
+undetectable rather than reported in part.
 
 Limit: a skill counts as read only when it is loaded through the Skill tool. A skill whose
 SKILL.md is opened with Read or a shell command is recorded as that tool call, not as a
@@ -46,15 +47,22 @@ def _call(block, by):
     return rf.call(by, "tool", name, rf.input_text(inp))
 
 
+def _count(value):
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
 def _whole_run_tokens(model_usage):
-    """Sum the running per-model totals; None when the result carries none."""
+    """Sum the running per-model totals; None unless every model reports both counts."""
     if not isinstance(model_usage, dict) or not model_usage:
         return None
-    totals = {"input_tokens": None, "output_tokens": None}
+    totals = {"input_tokens": 0, "output_tokens": 0}
     for usage in model_usage.values():
         usage = usage if isinstance(usage, dict) else {}
-        totals["input_tokens"] = rf.add(totals["input_tokens"], usage.get("inputTokens"))
-        totals["output_tokens"] = rf.add(totals["output_tokens"], usage.get("outputTokens"))
+        counts = (_count(usage.get("inputTokens")), _count(usage.get("outputTokens")))
+        if None in counts:
+            return None
+        totals["input_tokens"] += counts[0]
+        totals["output_tokens"] += counts[1]
     return totals
 
 

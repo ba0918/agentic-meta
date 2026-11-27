@@ -117,7 +117,9 @@ def test_every_final_report_of_a_woken_again_session_is_kept_in_order():
 
 def test_tokens_and_cost_cover_the_whole_run_across_continuations_and_models():
     record = convert_claude.convert(as_text(woken_again_stream()))
-    assert record["usage"] == {"cost_usd": 1.6, "input_tokens": 95, "output_tokens": 800}
+    assert record["usage"]["cost_usd"] == 1.6
+    assert record["usage"]["input_tokens"] == 95
+    assert record["usage"]["output_tokens"] == 800
     assert "tokens" not in record["undetectable"]
 
 
@@ -133,6 +135,14 @@ def test_tokens_are_undetectable_when_the_result_gives_no_whole_run_total():
     assert record["usage"]["input_tokens"] is None and record["usage"]["output_tokens"] is None
     assert "tokens" in record["undetectable"]
     assert record["usage"]["cost_usd"] == 1.6
+
+
+def test_tokens_are_undetectable_when_one_model_of_the_total_lacks_its_count():
+    stream = woken_again_stream()
+    del stream[-1]["modelUsage"]["model-b"]["outputTokens"]
+    record = convert_claude.convert(as_text(stream))
+    assert record["usage"]["input_tokens"] is None and record["usage"]["output_tokens"] is None
+    assert "tokens" in record["undetectable"]
 
 
 def test_lines_of_an_unknown_shape_are_counted_not_dropped_silently():

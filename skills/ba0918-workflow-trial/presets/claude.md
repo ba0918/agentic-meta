@@ -24,7 +24,7 @@ developer's instruction file, outside the trial repository); for the person role
 | 3 | Reads skills in the working directory and instructions given at launch | skills under `<trial repo>/.claude/skills/` (excluded from git with `.git/info/exclude`); instructions with `--append-system-prompt-file` | first trial run; CLI reference |
 | 4 | Runs shell commands | the Bash tool, with `--dangerously-skip-permissions` | `--help` |
 | 5 | Leaves a machine-readable session record | `--output-format stream-json --verbose` on stdout; tool calls inside subagents arrive with `parent_tool_use_id` set; `--forward-subagent-text` adds their text | `--help`; headless documentation |
-| 6 | Reports cost or tokens | `total_cost_usd` and `modelUsage` on the last `result` message: running totals of the whole session, subagents included. A session woken again after ending its turn emits one `result` per continuation, and each one's `usage` covers only that continuation of the main session | headless / SDK documentation; first trial run |
+| 6 | Reports cost or tokens | `total_cost_usd` and `modelUsage` on the last `result` message: running totals of the whole session, subagents included. A session woken again after ending its turn emits one `result` per continuation; each one's own `usage` falls short of the whole session's whenever a subagent ran or an earlier continuation exists | headless / SDK documentation; first trial run |
 
 Consequences to carry into the kit:
 
