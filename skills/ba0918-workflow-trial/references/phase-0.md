@@ -146,13 +146,15 @@ person-specific sandbox command goes into the kit's launch lines.
 Probe the chosen means with a short run and check two things:
 
 - from inside, the developer cannot read the hidden grader, the request texts, or the run
-  records;
+  records — except the person role's workspace, `<records>/person`, which it has to read and
+  write to call the person role;
 - the developer can write only to the trial repository and the person role's workspace.
 
 The developer's shell calls the person role, so the person-role instructions and session must
 sit where the isolated developer can reach them — the developer can therefore read the
-instructions. With or without isolation, the run searches the developer's records for calls
-that touch the person-role instructions, the grader or the kit, and the result reports it.
+instructions, and can read and alter the person-side transcript in that workspace. With or
+without isolation, the run searches the developer's records for calls that touch the
+person-role instructions, the grader or the kit, and the result reports it.
 
 With no means available, or checks that fail, run without isolation and say so in the one-line
 estimate before running and at the top of the result. The kit and the grader always stay

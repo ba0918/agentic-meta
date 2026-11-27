@@ -14,7 +14,8 @@ Person role: `<CLI> <version>`, model `<model>`. Records: `.agents/trials/<kit>/
 
 Calls in the developer's records touching the person-role instructions, the grader or the kit:
 <none / list>. Indirect reads through the shell are not caught, so this says only "no touch in
-the records".
+the records". The person role's workspace, with its transcript, sits where the developer must
+reach it, so the developer can read and alter the person-side transcript the counts come from.
 
 ## Numbers
 

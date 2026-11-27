@@ -116,8 +116,9 @@ expected numbers and the numbers the aggregation returned>.
 ## Isolation
 
 <The means chosen and the two checks' results — the developer cannot read the grader, the
-requests or the records; it can write only to the trial repository and the person role's
-workspace — or "runs without isolation" and why.>
+requests or the records, except the person role's workspace inside the records, which it must
+read and write; it can write only to the trial repository and that workspace — or "runs
+without isolation" and why.>
 
 ## Host procedure
 

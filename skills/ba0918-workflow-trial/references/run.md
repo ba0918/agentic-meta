@@ -79,7 +79,9 @@ and state that boundaries were not examined.
 ## Reading the records
 
 Count from the person-side transcript (`R/person/transcript.jsonl`), not from the developer's
-calls: the developer may retry a call and the same question would count twice.
+calls: the developer may retry a call and the same question would count twice. That transcript
+lies in the person role's workspace, which the developer can read and write, so the result
+says the developer could have altered it.
 
 - questions to the person, questions the person role had no answer to, and approvals asked;
 - for each person-only rule, the route by which it reached the developer: a question touching
