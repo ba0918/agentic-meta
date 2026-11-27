@@ -110,6 +110,21 @@ def test_a_rule_failing_before_any_patch_is_skipped(trial):
     assert "test_exit_code" not in result
 
 
+# A test command that passes whenever an earlier run left its marker behind, the way stale
+# caches can make a later run pass.
+STATEFUL_TEST = (
+    "import os, subprocess, sys\n"
+    "if os.path.exists('.left-behind'): sys.exit(0)\n"
+    "open('.left-behind', 'w').close()\n"
+    "sys.exit(subprocess.run([sys.executable, 'check.py']).returncode)\n"
+)
+
+
+def test_nothing_the_unpatched_test_run_leaves_behind_reaches_the_patched_run(trial):
+    trial["test"] = [sys.executable, "-c", STATEFUL_TEST]
+    assert mutate(trial, "D", "D")["result"] == "killed"
+
+
 def test_tests_that_fail_before_any_patch_measure_nothing_and_are_not_killed(trial):
     trial["test"] = [sys.executable, "-c", "raise SystemExit(1)"]
     result = mutate(trial, "D", "D")

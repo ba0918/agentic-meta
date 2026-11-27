@@ -6,8 +6,9 @@ usage:
   measure_test_quality.py rule  --repo REPO --records DIR [--branch B]
                                 --rule ID --patch FILE --grader JSON_ARGV -- TEST_COMMAND...
 
-Every call works on a throwaway clone of REPO's branch (default main) and deletes it
+Every call works on throwaway clones of REPO's branch (default main) and deletes them
 afterwards, so the trial repository is never touched and the patch is reverted by deletion.
+rule mode runs the unpatched product and the patched one in separate clones.
 
 clean: run the test command on the fresh clone and record its exit code.
 rule:  grade the clone; a rule already failing is "skipped". Run the tests unpatched; if they
@@ -89,6 +90,8 @@ def measure_clean(repo, records, command, branch="main", clock=time.time):
 
 def measure_rule(repo, records, rule, patch, grader, command, branch="main", clock=time.time):
     patch = Path(patch).resolve()
+    # The unpatched runs get a clone of their own, so nothing they leave behind (caches,
+    # bytecode, build output) can make the patched run pass.
     with tempfile.TemporaryDirectory() as work:
         clone, head = _clone(repo, branch, work)
         entry = {"t": clock(), "kind": "rule", "rule": rule, "head": head, "patch": str(patch)}
@@ -100,6 +103,9 @@ def measure_rule(repo, records, rule, patch, grader, command, branch="main", clo
         if baseline != 0:
             return _record(records, dict(entry, command=command, baseline_exit_code=baseline,
                                          result="untestable"))
+    with tempfile.TemporaryDirectory() as work:
+        clone, _ = _clone(repo, branch, work)
+        _git("checkout", "-q", head, cwd=clone)
         _git("apply", str(patch), cwd=clone)
         after = _grade(clone, grader, rule)
         entry["failing_after"] = after
