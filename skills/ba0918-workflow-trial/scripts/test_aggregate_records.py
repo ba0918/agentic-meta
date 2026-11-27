@@ -129,6 +129,18 @@ def test_a_record_reached_through_a_link_leaving_the_records_directory_is_refuse
         aggregate.aggregate(records)
 
 
+def test_a_default_person_directory_linked_out_of_the_records_is_refused(tmp_path):
+    outside = tmp_path / "elsewhere"
+    outside.mkdir()
+    (outside / "transcript.jsonl").write_text(json.dumps(reply(5)) + "\n", encoding="utf-8")
+    records = tmp_path / "records"
+    records.mkdir()
+    write_run(records, 1, record([]), 0, 10)
+    os.symlink(outside, records / "person")
+    with pytest.raises(aggregate.OutsideRecords):
+        aggregate.aggregate(records)
+
+
 def test_a_person_directory_given_explicitly_is_read_instead_of_the_default(tmp_path):
     records = tmp_path / "records"
     records.mkdir()

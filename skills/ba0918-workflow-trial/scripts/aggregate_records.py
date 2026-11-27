@@ -86,8 +86,11 @@ def _developer(rec, watch, n):
 
 def aggregate(records, person_dir=None, watch=()):
     records = Path(records)
-    person_root = Path(person_dir) if person_dir else records / "person"
-    text = _read(person_root, "transcript.jsonl") if person_root.exists() else None
+    if person_dir:
+        person_root = Path(person_dir)
+        text = _read(person_root, "transcript.jsonl") if person_root.exists() else None
+    else:
+        text = _read(records, "person/transcript.jsonl")
     transcript = [json.loads(line) for line in (text or "").splitlines() if line.strip()]
 
     numbers = sorted(int(m.group(1)) for p in records.iterdir()
