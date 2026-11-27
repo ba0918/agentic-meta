@@ -89,6 +89,18 @@ def test_the_run_leaves_its_times_exit_code_stderr_and_session_in_the_records(ki
     assert summary == {"run": 1, "seconds": 42.0, "exit_code": 0}
 
 
+def test_the_records_placeholder_is_an_absolute_path_when_given_relative(kit, monkeypatch):
+    config = json.loads(kit["config"].read_text(encoding="utf-8"))
+    config["argv"] += ["--records-at", "{{records}}"]
+    kit["config"].write_text(json.dumps(config), encoding="utf-8")
+    monkeypatch.chdir(kit["records"].parent)
+    kit["records"] = Path(kit["records"].name)
+    run_once(kit)
+    sent = json.loads((kit["records"] / "run1.stdout").read_text(encoding="utf-8"))
+    given = Path(sent["argv"][sent["argv"].index("--records-at") + 1])
+    assert given.is_absolute() and given == kit["records"].resolve()
+
+
 def test_a_failing_developer_is_recorded_rather_than_raised(kit, monkeypatch):
     monkeypatch.setenv("FAKE_EXIT", "7")
     summary = run_once(kit)

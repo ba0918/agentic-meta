@@ -62,7 +62,7 @@ def compose_prompt(preface_text, request_text, variables):
 
 def launch(config_path, records, n, preface_path, request_path, variables,
            clock=time.time, new_id=lambda: str(uuid.uuid4()), run=subprocess.run):
-    records = Path(records)
+    records = Path(records).resolve()
     base = records / f"run{n}"
     if Path(f"{base}.start").exists():
         raise ConfigError(f"run {n} is already recorded in {records}")

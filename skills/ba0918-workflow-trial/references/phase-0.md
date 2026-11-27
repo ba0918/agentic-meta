@@ -164,14 +164,18 @@ One directory; its name is the kit's name. It holds:
 
 - the protocol, from [templates/kit-protocol.md](templates/kit-protocol.md): procedure, what
   each axis counts, how the five task checks were applied, the CLI and isolation sections;
-- the request texts and the developer preface (how to call the person role, that no screen is
+- the request texts and the developer preface (how to call the person role — the message on
+  stdin through a quoted heredoc, so the shell expands nothing in it — that no screen is
   available, that it must not push or merge);
 - the person-role instructions;
 - the hidden grader and its self-check;
 - the trial repository setup (a script or written steps). It also places the workflow's skills
   — copied, untracked and excluded from the trial repository's history — and installs the
   person role:
-  `python3 <this skill>/scripts/ask_person.py install --home <records>/person --config <kit>/person.json --var model=<model> --var repo=<trial repo> --var instructions=<path>`;
+  `python3 <this skill>/scripts/ask_person.py install --home <records>/person --config <kit>/person.json --var model=<model> --var repo=<trial repo> --var instructions=<path>`.
+  The person role runs from the developer's shell, whose working directory is the trial
+  repository, so give `repo` and `instructions` as absolute paths (the script makes the home
+  absolute itself);
 - `developer.json`, `person.json`, and a converter for a CLI without a preset;
 - `results/`, where result documents go.
 

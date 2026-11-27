@@ -23,6 +23,7 @@ import fcntl
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -70,7 +71,7 @@ def load_config(path):
 
 
 def install(home, preset_path, variables):
-    home = Path(home)
+    home = Path(home).resolve()
     home.mkdir(parents=True, exist_ok=True)
     config = load_config(preset_path)
     config["vars"] = dict(config["vars"], **variables)
@@ -81,7 +82,8 @@ def install(home, preset_path, variables):
     wrapper = home / "ask-person"
     wrapper.write_text(
         "#!/bin/sh\n"
-        f"exec python3 -I '{script}' ask --home '{home}' \"$@\"\n",
+        f"exec python3 -I {shlex.quote(str(script))} ask --home {shlex.quote(str(home))}"
+        " \"$@\"\n",
         encoding="utf-8",
     )
     wrapper.chmod(0o755)

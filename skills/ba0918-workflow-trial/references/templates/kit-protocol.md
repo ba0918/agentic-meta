@@ -11,8 +11,17 @@ revising the workflow and compare the results.
 
 - **Developer**: <CLI and how it runs: fresh session per request, working directory = trial
   repository>.
-- **Person role**: <CLI>; the developer calls it with `<ask-person path>` "<message>"; one
-  session spans every request of a trial.
+- **Person role**: <CLI>; one session spans every request of a trial. The developer calls it
+  with the message on stdin through a quoted heredoc, so nothing in the question is expanded
+  by the shell:
+
+  ```sh
+  <ask-person path> <<'EOF'
+  <message>
+  EOF
+  ```
+
+  The preface teaches this form, never the message as a double-quoted argument.
 - **Host**: sends the requests, merges after each, grades, and writes the result. It never
   speaks to the developer or the person role during a request.
 

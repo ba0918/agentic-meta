@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import stat
+import subprocess
 import sys
 import textwrap
 
@@ -78,6 +79,23 @@ def test_install_copies_the_script_and_writes_an_executable_wrapper(tmp_path):
     assert wrapper.stat().st_mode & stat.S_IXUSR
     assert str(home / "ask_person.py") in wrapper.read_text(encoding="utf-8")
     assert json.loads((home / "config.json").read_text(encoding="utf-8"))["parse"] == "claude-json"
+
+
+@pytest.mark.parametrize("home_name", ["person", "it's person"])
+def test_the_installed_wrapper_answers_from_another_directory_with_the_message_literal(
+        tmp_path, monkeypatch, home_name):
+    config, _ = make_config(tmp_path)
+    preset = tmp_path / "person.json"
+    preset.write_text(json.dumps(config), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    wrapper = ask_person.install(Path(home_name), preset, {})
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    message = "Is $(echo expanded) or `echo this` kept?"
+    done = subprocess.run([str(Path(wrapper).resolve())], cwd=elsewhere, input=message,
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.strip() == "reply to " + message
 
 
 def test_install_merges_given_variables_over_the_preset_ones(tmp_path):
