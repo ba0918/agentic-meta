@@ -110,6 +110,26 @@ def test_a_rule_failing_before_any_patch_is_skipped(trial):
     assert "test_exit_code" not in result
 
 
+def test_tests_that_fail_before_any_patch_measure_nothing_and_are_not_killed(trial):
+    trial["test"] = [sys.executable, "-c", "raise SystemExit(1)"]
+    result = mutate(trial, "D", "D")
+    assert result["result"] not in ("killed", "survived")
+    assert result["result"] != "invalid" and result["result"] != "skipped"
+
+
+def test_a_patch_that_newly_fails_another_rule_too_is_not_a_measurement_of_one(trial):
+    both = PRODUCT.replace("x * 2", "x * 3").replace("-x", "x")
+    (trial["repo"] / "rules.py").write_text(both, encoding="utf-8")
+    diff = subprocess.run(["git", "diff"], cwd=trial["repo"], capture_output=True,
+                          text=True).stdout
+    git("checkout", "--", "rules.py", cwd=trial["repo"])
+    (trial["patches"] / "DN.diff").write_text(diff, encoding="utf-8")
+    result = mutate(trial, "D", "DN")
+    assert result["result"] == "invalid"
+    assert "test_exit_code" not in result
+    assert "N" in result["failing_after"]
+
+
 def test_a_rule_the_grader_does_not_know_is_refused(trial):
     with pytest.raises(mtq.MeasureError):
         mutate(trial, "Q", "D")

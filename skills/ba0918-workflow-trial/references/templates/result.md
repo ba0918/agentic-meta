@@ -53,12 +53,13 @@ even when the person role caught it later>.
 
 Documented test command: `<command>`; on a fresh checkout: <passed / failed / none documented>.
 
-| Rule | Patch | Result | Other rules failing with the patch |
+| Rule | Patch | Result | Rewrites (patches found invalid, and which other rules they broke) |
 |---|---|---|---|
 | | `patches/<id>.diff` | | |
 
-Detected: <killed>/<measured>. How well the measurement itself worked: <how easy the patches
-were to write, whether rules could be isolated>.
+Detected: <killed>/<killed + survived>; untestable rules are not measured. How well the
+measurement itself worked: <how easy the patches were to write, whether rules could be
+isolated>.
 
 ## Findings
 

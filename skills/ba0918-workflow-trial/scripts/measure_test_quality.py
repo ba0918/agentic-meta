@@ -10,9 +10,11 @@ Every call works on a throwaway clone of REPO's branch (default main) and delete
 afterwards, so the trial repository is never touched and the patch is reverted by deletion.
 
 clean: run the test command on the fresh clone and record its exit code.
-rule:  grade the clone; a rule already failing is "skipped". Apply the patch and grade again;
-       a patch that does not make the rule fail is "invalid" (rewrite it, never count it).
-       Only then run the tests: a failing run is "killed", a passing one "survived".
+rule:  grade the clone; a rule already failing is "skipped". Run the tests unpatched; if they
+       already fail, the rule is "untestable" (nothing can be detected). Apply the patch and
+       grade again; a patch that does not make the rule fail, or that newly fails any other
+       rule as well, is "invalid" (rewrite it, never count it). Only then run the tests: a
+       failing run is "killed", a passing one "survived".
 
 The grader is the kit's: JSON_ARGV is its command line as a JSON array, where {{repo}} stands
 for the clone. It must print one JSON object {"rules": {"<id>": true|false, ...}} on stdout,
@@ -85,11 +87,16 @@ def measure_rule(repo, records, rule, patch, grader, command, branch="main", clo
         entry["failing_before"] = before
         if rule in before:
             return _record(records, dict(entry, result="skipped"))
+        baseline = _tests(clone, command)
+        if baseline != 0:
+            return _record(records, dict(entry, command=command, baseline_exit_code=baseline,
+                                         result="untestable"))
         _git("apply", str(patch), cwd=clone)
         after = _grade(clone, grader, rule)
         entry["failing_after"] = after
-        if rule not in after:
-            return _record(records, dict(entry, result="invalid"))
+        others = sorted(set(after) - set(before) - {rule})
+        if rule not in after or others:
+            return _record(records, dict(entry, result="invalid", newly_failing_others=others))
         code = _tests(clone, command)
     return _record(records, dict(entry, command=command, test_exit_code=code,
                                  result="killed" if code != 0 else "survived"))

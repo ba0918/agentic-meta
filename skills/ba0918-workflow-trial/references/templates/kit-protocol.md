@@ -69,8 +69,10 @@ committing on a branch and report.>
 
 ### Test quality
 
-Patches break one rule each in product code only; results are killed / survived / invalid /
-skipped; boundaries are not examined. Expected cross-effects between rules: <...>.
+Patches break one rule each in product code only; a patch that also fails another rule is
+invalid and rewritten. Results are killed / survived / invalid / skipped / untestable;
+boundaries are not examined. Rules that are hard to break apart, and how a patch keeps them
+apart: <...>.
 
 ### Cost
 

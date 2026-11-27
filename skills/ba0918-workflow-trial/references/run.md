@@ -62,9 +62,15 @@ was. Results:
 
 - `killed` — the grader saw the rule fail and the tests failed: detected;
 - `survived` — the grader saw the rule fail and the tests passed: not detected;
-- `invalid` — the patch did not make the grader fail the rule. It broke nothing, so it is not
-  counted; rewrite it;
-- `skipped` — the rule already failed before the patch.
+- `invalid` — the patch did not make the grader fail the rule, or it also made another rule
+  fail that passed before. Either way it is not a measurement of this one rule, so it is not
+  counted; rewrite it to break this rule alone (the other rules it broke are kept in the
+  entry);
+- `skipped` — the rule already failed before the patch;
+- `untestable` — the tests already failed on the unpatched product, so a failing run after the
+  patch would show nothing. Not counted; write it in the result with the clean run.
+
+Only `killed` and `survived` count, and the detected share is killed over the two of them.
 
 What this shows is "breaking the rule in one place, heavily, is noticed by the tests". It does
 not show whether the tests hold the boundary values. Write it as "detection of heavy breakage"
