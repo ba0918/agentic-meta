@@ -1,7 +1,6 @@
 # <kit name>: trial protocol
 
-<!-- Write the kit in the language of the target repository's documents. Replace every
-     <...>; delete a comment once its section is written. -->
+<!-- Replace every <...>; delete a comment once its section is written. -->
 
 What this kit measures: <the workflow, and the routes through it the requests exercise>.
 The measures are fixed before the first run and not changed between runs; rerun this kit after

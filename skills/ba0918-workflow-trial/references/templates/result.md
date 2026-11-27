@@ -1,6 +1,6 @@
 # <kit name>: result (<run-id>)
 
-<!-- Write in the language of the kit. At the top, keep only the statements that apply. -->
+<!-- At the top, keep only the statements that apply. -->
 
 - Not finished: <the request that stopped and why — no verdict is given>
 - Not isolated

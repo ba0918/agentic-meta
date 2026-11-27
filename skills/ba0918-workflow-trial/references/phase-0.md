@@ -1,8 +1,7 @@
 # Phase 0: building a kit
 
 Done once per workflow, and again whenever a kit file outside `results/` has to change. It ends
-with a kit the person has approved. Keep the person's words for what they decide; the kit is
-written in the language of the target repository's documents.
+with a kit the person has approved. Keep the person's words for what they decide.
 
 ## 1. Open
 
