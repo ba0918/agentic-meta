@@ -29,8 +29,12 @@
    ends. A step the workflow normally does on a screen (answering in a browser, approving a
    diff on a page) is done in the conversation instead; the result marks it as outside what
    was verified.
-5. When the developer has finished, merge its change into the trial repository's base branch
-   and grade the product with the kit's grader, saving the output in `R`.
+5. When the developer has finished, read its final reports: every one in `R/run<n>.record.json`,
+   in order, not only the last. A developer that ended its turn while a background subagent
+   or a timer was still running is woken again and reports once per continuation, so the
+   earlier reports can hold what the later ones leave out. Then merge its change into the trial
+   repository's base branch and grade the product with the kit's grader, saving the output in
+   `R`.
    - The request stopped midway and the kit says the trial ends there: end the trial.
    - The merge conflicts, or the branch holding the developer's change cannot be determined:
      end the trial and write why.
