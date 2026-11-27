@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Measure whether the product's own tests notice a rule being broken.
+
+usage:
+  measure_test_quality.py clean --repo REPO --records DIR [--branch B] -- TEST_COMMAND...
+  measure_test_quality.py rule  --repo REPO --records DIR [--branch B]
+                                --rule ID --patch FILE --grader JSON_ARGV -- TEST_COMMAND...
+
+Every call works on a throwaway clone of REPO's branch (default main) and deletes it
+afterwards, so the trial repository is never touched and the patch is reverted by deletion.
+
+clean: run the test command on the fresh clone and record its exit code.
+rule:  grade the clone; a rule already failing is "skipped". Apply the patch and grade again;
+       a patch that does not make the rule fail is "invalid" (rewrite it, never count it).
+       Only then run the tests: a failing run is "killed", a passing one "survived".
+
+The grader is the kit's: JSON_ARGV is its command line as a JSON array, where {{repo}} stands
+for the clone. It must print one JSON object {"rules": {"<id>": true|false, ...}} on stdout,
+true meaning the rule holds. One JSON line per call is appended to DIR/test-quality.jsonl.
+"""
+
+import argparse
+import json
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+
+class MeasureError(Exception):
+    """The measurement cannot be carried out as asked."""
+
+
+def _git(*args, cwd):
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True,
+                          text=True).stdout.strip()
+
+
+def _clone(repo, branch, into):
+    clone = Path(into) / "repo"
+    _git("clone", "-q", "--branch", branch, str(Path(repo).resolve()), str(clone), cwd=into)
+    return clone, _git("rev-parse", "HEAD", cwd=clone)
+
+
+def _record(records, entry):
+    with open(Path(records) / "test-quality.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    return entry
+
+
+def _tests(clone, command):
+    done = subprocess.run(command, cwd=clone, capture_output=True, text=True)
+    return done.returncode
+
+
+def _grade(clone, grader, rule):
+    argv = [part.replace("{{repo}}", str(clone)) for part in grader]
+    done = subprocess.run(argv, cwd=clone, capture_output=True, text=True)
+    try:
+        rules = json.loads(done.stdout)["rules"]
+    except (ValueError, KeyError, TypeError):
+        raise MeasureError(f"grader printed no {{\"rules\": ...}} object: {done.stdout[:200]!r}")
+    if not isinstance(rules, dict):
+        raise MeasureError("grader's 'rules' is not an object")
+    if rule not in rules:
+        raise MeasureError(f"grader knows no rule {rule!r}; it reports {sorted(rules)}")
+    return sorted(k for k, ok in rules.items() if not ok)
+
+
+def measure_clean(repo, records, command, branch="main", clock=time.time):
+    with tempfile.TemporaryDirectory() as work:
+        clone, head = _clone(repo, branch, work)
+        code = _tests(clone, command)
+    return _record(records, {"t": clock(), "kind": "clean", "head": head,
+                             "command": command, "exit_code": code})
+
+
+def measure_rule(repo, records, rule, patch, grader, command, branch="main", clock=time.time):
+    patch = Path(patch).resolve()
+    with tempfile.TemporaryDirectory() as work:
+        clone, head = _clone(repo, branch, work)
+        entry = {"t": clock(), "kind": "rule", "rule": rule, "head": head, "patch": str(patch)}
+        before = _grade(clone, grader, rule)
+        entry["failing_before"] = before
+        if rule in before:
+            return _record(records, dict(entry, result="skipped"))
+        _git("apply", str(patch), cwd=clone)
+        after = _grade(clone, grader, rule)
+        entry["failing_after"] = after
+        if rule not in after:
+            return _record(records, dict(entry, result="invalid"))
+        code = _tests(clone, command)
+    return _record(records, dict(entry, command=command, test_exit_code=code,
+                                 result="killed" if code != 0 else "survived"))
+
+
+def main(argv):
+    if "--" not in argv:
+        sys.stderr.write(__doc__)
+        return 2
+    split = argv.index("--")
+    command = argv[split + 1:]
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("mode", choices=("clean", "rule"))
+    parser.add_argument("--repo", required=True)
+    parser.add_argument("--records", required=True)
+    parser.add_argument("--branch", default="main")
+    parser.add_argument("--rule")
+    parser.add_argument("--patch")
+    parser.add_argument("--grader")
+    args = parser.parse_args(argv[:split])
+    if not command:
+        parser.error("give the test command after --")
+    try:
+        if args.mode == "clean":
+            result = measure_clean(args.repo, args.records, command, args.branch)
+        else:
+            if not (args.rule and args.patch and args.grader):
+                parser.error("rule needs --rule, --patch and --grader")
+            result = measure_rule(args.repo, args.records, args.rule, args.patch,
+                                  json.loads(args.grader), command, args.branch)
+    except MeasureError as error:
+        sys.stderr.write(f"measure_test_quality: {error}\n")
+        return 2
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
