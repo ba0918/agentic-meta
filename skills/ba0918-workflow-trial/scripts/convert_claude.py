@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Convert a Claude Code `-p --output-format stream-json --verbose` stdout into a record.
+
+usage: convert_claude.py RUN_STDOUT RECORD_JSON
+
+Messages whose parent_tool_use_id is set come from a subagent (or a forked skill).
+"""
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import record_form as rf
+
+SUBAGENT_TOOLS = ("Agent", "Task")
+
+
+def _call(block, by):
+    name = block.get("name")
+    inp = block.get("input") or {}
+    if name == "Skill":
+        return rf.call(by, "skill", inp.get("skill"), rf.input_text(inp.get("skill")))
+    if name in SUBAGENT_TOOLS:
+        return rf.call(by, "agent", inp.get("subagent_type") or name, rf.input_text(inp))
+    if name == "Bash":
+        return rf.call(by, "shell", name, rf.input_text(inp.get("command", "")))
+    return rf.call(by, "tool", name, rf.input_text(inp))
+
+
+def convert(text):
+    record = rf.new_record("claude")
+    for event in rf.json_events(text, record):
+        kind = event.get("type")
+        if kind == "system":
+            record["session_id"] = record["session_id"] or event.get("session_id")
+        elif kind == "assistant":
+            by = "main" if event.get("parent_tool_use_id") is None else "subagent"
+            content = (event.get("message") or {}).get("content") or []
+            for block in content:
+                if isinstance(block, dict) and block.get("type") == "tool_use":
+                    record["calls"].append(_call(block, by))
+        elif kind == "result":
+            usage = event.get("usage") or {}
+            record["session_id"] = event.get("session_id") or record["session_id"]
+            record["usage"] = {"cost_usd": event.get("total_cost_usd"),
+                               "input_tokens": usage.get("input_tokens"),
+                               "output_tokens": usage.get("output_tokens")}
+            ok = event.get("subtype") == "success" and not event.get("is_error")
+            record["end"] = {"status": "success" if ok else "error",
+                             "detail": event.get("subtype"), "text": event.get("result"),
+                             "permission_denials": len(event.get("permission_denials") or [])}
+        elif kind in ("user", "stream_event"):
+            continue
+        else:
+            record["unrecognised_lines"] += 1
+    return record
+
+
+def main(argv):
+    return rf.main(convert, argv, __doc__)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
