@@ -108,6 +108,38 @@ def test_install_merges_given_variables_over_the_preset_ones(tmp_path):
     assert written["vars"] == {"model": "chosen-model", "repo": "trial/repo"}
 
 
+def test_install_refuses_a_relative_path_from_the_callers_directory(tmp_path, monkeypatch):
+    config, _ = make_config(tmp_path)
+    preset = tmp_path / "person.json"
+    preset.write_text(json.dumps(config), encoding="utf-8")
+    (tmp_path / "instructions.md").write_text("x", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ask_person.ConfigError, match="instructions"):
+        ask_person.install(tmp_path / "person", preset, {"instructions": "instructions.md"})
+    assert not (tmp_path / "person").exists()
+
+
+def test_install_refuses_a_working_directory_left_relative(tmp_path, monkeypatch):
+    config, _ = make_config(tmp_path)
+    config["cwd"] = "{{repo}}"
+    preset = tmp_path / "person.json"
+    preset.write_text(json.dumps(config), encoding="utf-8")
+    with pytest.raises(ask_person.ConfigError, match="cwd"):
+        ask_person.install(tmp_path / "person", preset, {"repo": "no/such/repo"})
+    assert not (tmp_path / "person").exists()
+
+
+def test_ask_with_a_relative_home_gives_the_cli_an_absolute_home(tmp_path, monkeypatch):
+    config, log = make_config(tmp_path)
+    config["first"] += ["--home-at", "{{home}}"]
+    home = install(tmp_path, config)
+    monkeypatch.chdir(tmp_path)
+    ask_person.ask(Path(home.name), "Q1", clock=clock_from([1.0]), new_id=lambda: "s")
+    args = json.loads(log.read_text(encoding="utf-8").splitlines()[0])["args"]
+    given = Path(args[args.index("--home-at") + 1])
+    assert given.is_absolute() and given == home.resolve()
+
+
 def test_first_call_starts_a_session_and_later_calls_resume_it(tmp_path):
     config, log = make_config(tmp_path)
     home = install(tmp_path, config)

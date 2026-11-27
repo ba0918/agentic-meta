@@ -8,9 +8,11 @@ usage:
 The launch line is read from the kit's DEVELOPER_JSON (an isolation wrapper, when the kit
 chose one, is part of that line). `{{name}}` placeholders in the line, its cwd and env, and in
 the preface are filled from the file's `vars`, then `--var`, then the built-ins `prompt`,
-`session` (a fresh UUID), `records` (absolute) and `run`; `--var` cannot set a built-in. The
-request text is sent verbatim. A CLI that cannot be started leaves nothing of the run behind,
-so the same number can be launched again.
+`session` (a fresh UUID), `records` (absolute) and `run`; `--var` cannot set a built-in. A
+path is given absolute: a variable whose relative value names a file or directory from the
+directory this is called from, or a cwd that is not absolute, stops the launch before anything
+is written. The request text is sent verbatim. A CLI that cannot be started leaves nothing of
+the run behind, so the same number can be launched again.
 
 Writes under DIR: run<N>.prompt.txt, .argv.json, .session, .start, .end, .stdout, .stderr,
 .exit. The CLI's stdout is the session record; nothing is looked up anywhere else.
@@ -49,6 +51,22 @@ def expand_all(items, variables):
     return [expand(item, variables) for item in items]
 
 
+def refuse_relative_paths(variables, cwd):
+    """A path the CLI receives must not depend on the directory this script was called from.
+
+    The CLI runs in another working directory, so a relative value that names a file or
+    directory here would name something else, or nothing, there. Values that name nothing here
+    (a model name, a path meant from the CLI's own directory) are passed as given.
+    """
+    for name, value in variables.items():
+        value = str(value)
+        if value and not Path(value).is_absolute() and Path(value).exists():
+            raise ConfigError(f"{name}={value} is relative to the directory this was called "
+                              f"from; give it as an absolute path ({Path(value).resolve()})")
+    if not Path(cwd).is_absolute():
+        raise ConfigError(f"the working directory (cwd) {cwd!r} is not an absolute path")
+
+
 def load_config(path):
     config = json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(config.get("argv"), list) or not config["argv"]:
@@ -81,6 +99,7 @@ def launch(config_path, records, n, preface_path, request_path, variables,
     filled["prompt"] = prompt
     argv = expand_all(config["argv"], filled)
     cwd = expand(config["cwd"], filled)
+    refuse_relative_paths({k: v for k, v in filled.items() if k not in BUILT_INS}, cwd)
     extra_env = {k: expand(v, filled) for k, v in config["env"].items()}
 
     records.mkdir(parents=True, exist_ok=True)

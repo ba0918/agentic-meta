@@ -101,6 +101,45 @@ def test_the_records_placeholder_is_an_absolute_path_when_given_relative(kit, mo
     assert given.is_absolute() and given == kit["records"].resolve()
 
 
+def test_a_relative_path_from_the_callers_directory_is_refused_before_anything_is_kept(
+        kit, monkeypatch):
+    (kit["records"].parent / "instructions.md").write_text("x", encoding="utf-8")
+    monkeypatch.chdir(kit["records"].parent)
+    with pytest.raises(launch.ConfigError, match="instructions"):
+        run_once(kit, variables={"model": "m-1", "ask_person": "person/ask-person",
+                                 "instructions": "instructions.md"})
+    assert not kit["records"].exists()
+
+
+def test_a_relative_path_in_the_kit_file_variables_is_refused_too(kit, monkeypatch):
+    config = json.loads(kit["config"].read_text(encoding="utf-8"))
+    config["vars"]["workdir"] = kit["workdir"].name
+    kit["config"].write_text(json.dumps(config), encoding="utf-8")
+    monkeypatch.chdir(kit["workdir"].parent)
+    with pytest.raises(launch.ConfigError, match="workdir"):
+        run_once(kit)
+    assert not kit["records"].exists()
+
+
+def test_values_that_name_nothing_from_the_callers_directory_are_passed_as_given(
+        kit, monkeypatch):
+    monkeypatch.chdir(kit["records"].parent)
+    run_once(kit, variables={"model": "vendor/model-1", "ask_person": "person/ask-person",
+                             "note": ""})
+    sent = json.loads((kit["records"] / "run1.stdout").read_text(encoding="utf-8"))
+    assert sent["argv"][:2] == ["--model", "vendor/model-1"]
+
+
+def test_a_working_directory_left_relative_is_refused(kit, monkeypatch):
+    config = json.loads(kit["config"].read_text(encoding="utf-8"))
+    config["cwd"] = "repo"
+    kit["config"].write_text(json.dumps(config), encoding="utf-8")
+    monkeypatch.chdir(kit["workdir"].parent)
+    with pytest.raises(launch.ConfigError, match="cwd"):
+        run_once(kit)
+    assert not kit["records"].exists()
+
+
 def test_a_failing_developer_is_recorded_rather_than_raised(kit, monkeypatch):
     monkeypatch.setenv("FAKE_EXIT", "7")
     summary = run_once(kit)

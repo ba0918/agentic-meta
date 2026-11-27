@@ -14,7 +14,9 @@ counted from that file and nowhere else.
 
 DIR/config.json keys: "parse" (claude-json, codex-jsonl, opencode-json, or text: stdout is the
 reply), "first" and "resume" (argv), "stdin" (send the message on stdin), "cwd", "env",
-"vars". Placeholders are {{name}}; built-ins are message, session and home.
+"vars". Placeholders are {{name}}; built-ins are message, session and home (absolute). A path
+is given absolute: `install` refuses a variable whose relative value names a file or directory
+from the directory it is called from, and a cwd that is not absolute, before writing anything.
 
 This file is deliberately standalone (standard library only): it is copied, not imported.
 """
@@ -58,6 +60,22 @@ def expand_all(items, variables):
     return [expand(item, variables) for item in items]
 
 
+def refuse_relative_paths(variables, cwd):
+    """A path the CLI receives must not depend on the directory this script was called from.
+
+    The CLI runs in another working directory, so a relative value that names a file or
+    directory here would name something else, or nothing, there. Values that name nothing here
+    (a model name, a path meant from the CLI's own directory) are passed as given.
+    """
+    for name, value in variables.items():
+        value = str(value)
+        if value and not Path(value).is_absolute() and Path(value).exists():
+            raise ConfigError(f"{name}={value} is relative to the directory this was called "
+                              f"from; give it as an absolute path ({Path(value).resolve()})")
+    if not Path(cwd).is_absolute():
+        raise ConfigError(f"the working directory (cwd) {cwd!r} is not an absolute path")
+
+
 def load_config(path):
     try:
         config = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -80,12 +98,14 @@ def load_config(path):
 
 def install(home, preset_path, variables):
     home = Path(home).resolve()
-    home.mkdir(parents=True, exist_ok=True)
     config = load_config(preset_path)
     taken = sorted((set(variables) | set(config["vars"])) & set(BUILT_INS))
     if taken:
         raise ConfigError(f"a variable cannot be named after the built-in {', '.join(taken)}")
     config["vars"] = dict(config["vars"], **variables)
+    placeholders = dict(config["vars"], message="message", session="session", home=str(home))
+    refuse_relative_paths(config["vars"], expand(config.get("cwd", str(home)), placeholders))
+    home.mkdir(parents=True, exist_ok=True)
     (home / "config.json").write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n",
                                       encoding="utf-8")
     script = home / "ask_person.py"
@@ -208,7 +228,7 @@ def _append(path, record):
 
 
 def ask(home, message, clock=time.time, new_id=lambda: str(uuid.uuid4()), run=subprocess.run):
-    home = Path(home)
+    home = Path(home).resolve()
     if not (home / "config.json").exists():
         raise ConfigError(f"{home} has no config.json; run install first")
     config = load_config(home / "config.json")
