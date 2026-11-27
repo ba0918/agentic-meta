@@ -81,3 +81,4 @@ isolated>.
 - The person role follows recommendations more readily than a real person and reads approval
   lists more carefully; what it let through is not shown to be free of problems.
 - <steps done in conversation instead of on a screen, and anything else>
+- <the converter limits listed under "what this trial cannot tell" in the kit's protocol>

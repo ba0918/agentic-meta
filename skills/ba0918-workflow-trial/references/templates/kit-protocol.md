@@ -133,5 +133,7 @@ without isolation" and why.>
 
 - <screen steps replaced by conversation>
 - <instructions that do not reach subagents, rules not installed in the trial repository, ...>
+- <the limits the chosen CLIs' presets and converters declare, such as skills counted only
+  when loaded through a skill tool>
 - The person role follows recommendations more readily than a real person and reads approval
   lists more carefully.

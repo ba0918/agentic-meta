@@ -4,6 +4,10 @@
 usage: convert_claude.py RUN_STDOUT RECORD_JSON
 
 Messages whose parent_tool_use_id is set come from a subagent (or a forked skill).
+
+Limit: a skill counts as read only when it is loaded through the Skill tool. A skill whose
+SKILL.md is opened with Read or a shell command is recorded as that tool call, not as a
+skill, so the skills list can miss it.
 """
 
 import os

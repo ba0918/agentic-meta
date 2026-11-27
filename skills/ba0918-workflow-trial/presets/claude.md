@@ -35,6 +35,10 @@ Consequences to carry into the kit:
   tell" in the kit's protocol.
 - `--append-system-prompt-file` does not appear in the `--help` of 2.1.332; the CLI reference
   documents it and the first trial used it.
+- The converter counts a skill as read only when it is loaded through the `Skill` tool; a
+  skill whose `SKILL.md` is opened with `Read` or a shell command is not in the skills list.
+  Write this under "what this trial cannot tell" in the kit's protocol, from where each result
+  carries it.
 - The `input` field names read by the converter (`skill` for `Skill`, `subagent_type` for
   `Agent`, `command` for `Bash`) are not in the documentation; they were read from the first
   trial's records. The record check of the probe run is what confirms them.
