@@ -90,7 +90,7 @@ The top pairs define the "neighboring skills" for hard-negative generation and n
 
 Pass the judging agent (**a lightweight model, stated explicitly**, a fresh subagent) the description list plus a batch of cases, and collect its JSON answers. [judge-protocol.md](references/judge-protocol.md) owns the input and output schemas, the input distribution methods, the batching and shuffling rules, the collection validation and the stability sampling. On top of that contract:
 
-- **Judge in two modes** (selection / autonomous). **The default measures both**, and `--selection-only` restores the former behavior. The schemas are shared and only the framing differs. Generate `judged-{mode}-iterN.json` separately per mode, and never mix them.
+- **Judge in two modes** (selection / autonomous). **The default measures both**, and `--selection-only` measures selection mode only. The schemas are shared and only the framing differs. Generate `judged-{mode}-iterN.json` separately per mode, and never mix them.
 
 ### Phase 4: Aggregation
 
