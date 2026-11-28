@@ -63,3 +63,11 @@ def test_an_error_event_ends_the_record_as_an_error():
 def test_events_of_an_unknown_type_are_counted():
     record = convert_opencode.convert(as_text(STREAM + [{"type": "mystery"}]))
     assert record["unrecognised_lines"] == 1
+
+
+def test_a_step_without_cost_or_tokens_gives_no_partial_total_and_declares_them_undetectable():
+    stream = STREAM[:-1] + [{"type": "step_finish", "sessionID": "ses_1",
+                             "part": {"tokens": {"input": 10}}}]
+    record = convert_opencode.convert(as_text(stream))
+    assert record["usage"] == {"cost_usd": None, "input_tokens": None, "output_tokens": None}
+    assert {"cost_usd", "tokens"} <= set(record["undetectable"])

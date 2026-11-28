@@ -59,3 +59,11 @@ def test_a_failed_turn_ends_the_record_as_an_error():
 def test_events_of_an_unknown_type_are_counted():
     record = convert_codex.convert(as_text(STREAM + [{"type": "brand.new"}]) + "x\n")
     assert record["unrecognised_lines"] == 2
+
+
+def test_a_turn_without_a_token_count_gives_no_partial_total_and_tokens_are_undetectable():
+    stream = STREAM[:-1] + [{"type": "turn.completed", "usage": {"input_tokens": 30}}]
+    record = convert_codex.convert(as_text(stream))
+    assert record["usage"]["input_tokens"] is None
+    assert record["usage"]["output_tokens"] is None
+    assert "tokens" in record["undetectable"]

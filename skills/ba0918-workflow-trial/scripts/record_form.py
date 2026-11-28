@@ -43,6 +43,20 @@ def new_record(cli, undetectable=()):
     }
 
 
+def withhold_partial(record, missing):
+    """Null the usage totals some step did not report and declare them undetectable."""
+    fields = {"cost_usd": ("cost_usd",), "tokens": ("input_tokens", "output_tokens")}
+    for name in sorted(missing):
+        for field in fields[name]:
+            record["usage"][field] = None
+        if name not in record["undetectable"]:
+            record["undetectable"].append(name)
+
+
+def counted(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 def call(by, kind, name, text):
     return {"by": by, "kind": kind, "name": name, "text": text}
 
@@ -72,7 +86,7 @@ def json_events(text, record):
 
 
 def add(total, value):
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    if not counted(value):
         return total
     return (total or 0) + value
 

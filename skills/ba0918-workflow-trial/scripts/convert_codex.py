@@ -5,7 +5,8 @@ usage: convert_codex.py RUN_STDOUT RECORD_JSON
 
 Codex reports tokens but no cost, has no structured event for reading a skill, and its
 documentation does not say whether subagent activity reaches this stream; those are declared
-undetectable rather than estimated.
+undetectable rather than estimated. A turn that reports no token count leaves no whole-run
+total, so tokens are then declared undetectable rather than reported in part.
 """
 
 import os
@@ -38,7 +39,7 @@ def _item_call(item):
 
 def convert(text):
     record = rf.new_record("codex", UNDETECTABLE)
-    turns, failed, last_text = 0, None, None
+    turns, failed, last_text, missing = 0, None, None, set()
     for event in rf.json_events(text, record):
         kind = event.get("type")
         if kind == "thread.started":
@@ -55,6 +56,8 @@ def convert(text):
         elif kind == "turn.completed":
             turns += 1
             usage = event.get("usage") or {}
+            if not all(rf.counted(usage.get(k)) for k in ("input_tokens", "output_tokens")):
+                missing.add("tokens")
             record["usage"]["input_tokens"] = rf.add(record["usage"]["input_tokens"],
                                                      usage.get("input_tokens"))
             record["usage"]["output_tokens"] = rf.add(record["usage"]["output_tokens"],
@@ -63,6 +66,7 @@ def convert(text):
             failed = kind
         elif kind not in KNOWN_EVENTS:
             record["unrecognised_lines"] += 1
+    rf.withhold_partial(record, missing)
     if failed:
         record["end"].update(status="error", detail=failed,
                              reports=rf.last_report(last_text))

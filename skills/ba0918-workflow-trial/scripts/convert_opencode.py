@@ -5,7 +5,9 @@ usage: convert_opencode.py RUN_STDOUT RECORD_JSON
 
 The event shapes read here are not documented for OpenCode v2; a probe run has to show that
 this conversion returns the known counts before a trial relies on it. Subagents run in child
-sessions that do not appear in this stream, so their calls are declared undetectable.
+sessions that do not appear in this stream, so their calls are declared undetectable. A step
+that reports no cost, or no token count, leaves no whole-run total for it, so that total is
+declared undetectable rather than reported in part.
 """
 
 import os
@@ -34,7 +36,7 @@ def _tool_call(part):
 
 def convert(text):
     record = rf.new_record("opencode", ("subagent_calls",))
-    steps, failed, last_text = 0, False, None
+    steps, failed, last_text, missing = 0, False, None, set()
     for event in rf.json_events(text, record):
         record["session_id"] = record["session_id"] or event.get("sessionID")
         part = event.get("part") or {}
@@ -47,6 +49,10 @@ def convert(text):
             steps += 1
             tokens = part.get("tokens") or {}
             usage = record["usage"]
+            if not rf.counted(part.get("cost")):
+                missing.add("cost_usd")
+            if not all(rf.counted(tokens.get(k)) for k in ("input", "output")):
+                missing.add("tokens")
             usage["cost_usd"] = rf.add(usage["cost_usd"], part.get("cost"))
             usage["input_tokens"] = rf.add(usage["input_tokens"], tokens.get("input"))
             usage["output_tokens"] = rf.add(usage["output_tokens"], tokens.get("output"))
@@ -54,6 +60,7 @@ def convert(text):
             failed = True
         elif kind not in KNOWN_EVENTS:
             record["unrecognised_lines"] += 1
+    rf.withhold_partial(record, missing)
     if failed:
         record["end"].update(status="error", detail="error",
                              reports=rf.last_report(last_text))
