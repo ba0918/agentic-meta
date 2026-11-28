@@ -37,7 +37,7 @@ The detailed contracts for judging and aggregation are split into reference mate
 - Case design guidelines: [references/testcase-design.md](references/testcase-design.md)
 - The strict definition of the metrics: [references/metrics-spec.md](references/metrics-spec.md)
 
-Subagent invocations state a high-capability model explicitly — judging work has no verification gate, so never let it fall to a default cheap tier.
+Every subagent invocation names its model explicitly — the model references/judge-protocol.md names — because judging work has no verification gate, and a runtime default can change underneath the measurement.
 
 ## Workflow
 
