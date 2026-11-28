@@ -36,6 +36,7 @@ for the routes that read them; both are followers, never a second source of the 
 | `.github/workflows/ci.yml` | CI: frozen install, the tool's self-test, then `verify` + `lint-selfcontain` over the repository root, the version-declaration check, the Agent Skills specification validation, and the skills' script suites |
 | `.github/workflows/release.yml` | A pushed `v*` tag gets its GitHub Release, with the tag's CHANGELOG section as the notes; an empty section fails the run instead of publishing blank notes |
 | `lefthook.yml` | Local pre-push gates mirroring CI (activated per clone with `lefthook install`) |
+| `conftest.py` | Shared by every script suite under `pytest skills`: drops the git variables a hook exports (`GIT_DIR` and its kin), so a suite's throwaway repositories never write into the repository being pushed. At the root, so it is never shipped |
 
 ## Commands
 
