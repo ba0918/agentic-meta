@@ -42,7 +42,8 @@ The runtime keys its project store by the working directory with **every charact
 letters and digits replaced by a hyphen** — separators, dots and underscores alike, not
 separators only. A rooted directory therefore yields a key that begins with a hyphen, and a
 path segment whose name starts with a dot contributes two hyphens where a reader expects
-one. `slugify_cwd` performs exactly that substitution.
+one. `slugify_cwd` performs exactly that substitution, on the audited root that
+`collect_targets.py` was given rather than on the directory the audit runs from.
 
 ### Reverse verification, and skipping rather than guessing
 

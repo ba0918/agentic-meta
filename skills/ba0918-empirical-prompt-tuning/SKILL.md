@@ -9,7 +9,7 @@ metadata:
 
 # ba0918-empirical-prompt-tuning
 
-The quality of a prompt is invisible to the person who wrote it. The very passages the author considers "clear" are where another agent gets stuck. The core of this skill is to **actually run it under an unbiased 3-role separation, evaluate with a fixed taxonomy and pure functions, and iterate**. Do not stop until improvement plateaus.
+The quality of a prompt is invisible to the person who wrote it. The very passages the author considers "clear" are where another agent gets stuck. The core of this skill is to **actually run it under an unbiased 3-role separation, evaluate with a fixed taxonomy and pure functions, and iterate**. Iterate until the convergence verdict (Phase 5) says to stop.
 
 ## When to Use
 
@@ -53,7 +53,7 @@ When in doubt, use `task_scenario`. Details in [references/compliance-probe.md](
    - **Fix them in advance and never move them afterwards**
 4. **Verify reachability** (3 axes: process / environment / contract consistency; details in [requirement-reachability.md](references/requirement-reachability.md)):
    - Before the requirement table, enumerate the stop conditions that could halt the workflow in this environment
-   - Leaving an unreachable requirement penalizes an executor that behaved exactly as instructed, invalidating the measurement. It shows up as an identical failure in both arms, and has recurred 3 times in practice
+   - Leaving an unreachable requirement penalizes an executor that behaved exactly as instructed, invalidating the measurement. It shows up as an identical failure in both arms
 5. Normalize the scenarios + checklist to JSON and **lock the sha256** (`verify_checklist_integrity()`).
    If the design releases reachability on the prompt side, include the prompt in the hash target as well
 
@@ -272,7 +272,7 @@ Even at 100% precision, a skew in `tool_uses` is grounds for triggering iter 2.
 - In either case, do not produce evaluation results, grades, convergence verdicts, or fixtures
 - **NG**: substituting a self-reread (bias creeps in, so the results must not be trusted)
 
-When the subagent launch cap is hit (counted cumulatively per session; a slot is not returned when one finishes), the executor / checker can be moved out into a separate process. What the 3-role separation requires is "a model invocation in an independent context", not a subagent as such, so any runner that starts an independent model invocation can substitute — but only for units whose pass/fail can be judged from the existence and validity of artifact files alone. Supplying that runner is the invoking session's responsibility; this skill states what a substitute has to guarantee and does not carry one. Generating the work queue and the prompts (the producer side) stays this skill's own responsibility either way.
+On a runtime that caps subagent launches cumulatively per session (Claude Code before 2.1.224, where a slot is not returned when one finishes), once that cap is hit the executor / checker can be moved out into a separate process. What the 3-role separation requires is "a model invocation in an independent context", not a subagent as such, so any runner that starts an independent model invocation can substitute — but only for units whose pass/fail can be judged from the existence and validity of artifact files alone. Supplying that runner is the invoking session's responsibility; this skill states what a substitute has to guarantee and does not carry one. Generating the work queue and the prompts (the producer side) stays this skill's own responsibility either way.
 
 **Structural review mode**: when you want to check only textual consistency rather than execution, state "structural review mode: text consistency check, not execution" explicitly in the request to the subagent. Structural review is a supplement to the empirical run, not a substitute (it cannot be used for the convergence clear verdict).
 

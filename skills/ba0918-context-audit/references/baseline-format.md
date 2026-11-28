@@ -59,13 +59,13 @@ identifier is not something sha256 leaves worth planning around.
 ## Writing one
 
 `--update-baseline` is an argument of `aggregate_report.py` and takes the path to write.
-`{skill_dir}` below is the directory this skill is installed in, and `{ts}` the timestamp
-the run mints once and reuses:
+`{skill_dir}` below is the directory this skill is installed in, `{project_root}` the root
+of the audited tree, and `{ts}` the timestamp the run mints once and reuses:
 
 ```bash
 python3 {skill_dir}/scripts/aggregate_report.py \
-  .agents/tmp/context-audit/findings-{ts}.json \
-  --update-baseline .agents/config/context-audit-baseline.json
+  {project_root}/.agents/tmp/context-audit/findings-{ts}.json \
+  --update-baseline {project_root}/.agents/config/context-audit-baseline.json
 ```
 
 **Given that argument the script writes the baseline and stops.** It prints the path it
@@ -80,8 +80,8 @@ the file, leaving the graver ones to keep being reported:
 
 ```bash
 python3 {skill_dir}/scripts/aggregate_report.py \
-  .agents/tmp/context-audit/findings-{ts}.json \
-  --update-baseline .agents/config/context-audit-baseline.json \
+  {project_root}/.agents/tmp/context-audit/findings-{ts}.json \
+  --update-baseline {project_root}/.agents/config/context-audit-baseline.json \
   --baseline-below WARN
 ```
 

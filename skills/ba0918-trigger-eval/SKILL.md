@@ -21,6 +21,8 @@ ba0918-trigger-eval --no-e2e       # skip the Tier 2 live-firing check (it runs 
 ba0918-trigger-eval --selection-only  # measure Tier 1 in selection mode only (the default is selection + autonomous)
 ```
 
+`{skill_dir}` is the directory holding this SKILL.md; call scripts by that absolute path.
+
 No command is created; being single-workflow, it needs no named entry point.
 
 ## Architecture: a static pre-pass plus two evaluation tiers
@@ -37,14 +39,14 @@ The detailed contracts for judging and aggregation are split into reference mate
 - Case design guidelines: [references/testcase-design.md](references/testcase-design.md)
 - The strict definition of the metrics: [references/metrics-spec.md](references/metrics-spec.md)
 
-Subagent invocations state a high-capability model explicitly — judging work has no verification gate, so never let it fall to a default cheap tier.
+Every subagent invocation names its model explicitly — the model references/judge-protocol.md names — because judging work has no verification gate, and a runtime default can change underneath the measurement.
 
 ## Workflow
 
 ### Phase 0: Collect the targets
 
 ```bash
-python3 skills/ba0918-trigger-eval/scripts/collect_descriptions.py --dir skills \
+python3 {skill_dir}/scripts/collect_descriptions.py --dir skills \
   --output .agents/tmp/trigger-eval-{ts}/skills.json
 ```
 
@@ -70,7 +72,7 @@ When it is present, harvest the triggering record (the `slash_fired` signal) and
 ### Phase 1.5: Static collision pre-pass
 
 ```bash
-python3 skills/ba0918-trigger-eval/scripts/static_collisions.py \
+python3 {skill_dir}/scripts/static_collisions.py \
   .agents/tmp/trigger-eval-{ts}/skills.json --top-n 30 \
   --output .agents/tmp/trigger-eval-{ts}/collisions.json
 ```
@@ -88,17 +90,17 @@ The top pairs define the "neighboring skills" for hard-negative generation and n
 
 Pass the judging agent (**a lightweight model, stated explicitly**, a fresh subagent) the description list plus a batch of cases, and collect its JSON answers. [judge-protocol.md](references/judge-protocol.md) owns the input and output schemas, the input distribution methods, the batching and shuffling rules, the collection validation and the stability sampling. On top of that contract:
 
-- **Judge in two modes** (selection / autonomous). **The default measures both**, and `--selection-only` restores the former behavior. The schemas are shared and only the framing differs. Generate `judged-{mode}-iterN.json` separately per mode, and never mix them.
+- **Judge in two modes** (selection / autonomous). **The default measures both**, and `--selection-only` measures selection mode only. The schemas are shared and only the framing differs. Generate `judged-{mode}-iterN.json` separately per mode, and never mix them.
 
 ### Phase 4: Aggregation
 
 ```bash
 # run the same script separately per mode (aggregate_metrics.py stays unmodified)
-python3 skills/ba0918-trigger-eval/scripts/aggregate_metrics.py \
+python3 {skill_dir}/scripts/aggregate_metrics.py \
   .agents/tmp/trigger-eval-{ts}/judged-selection-iterN.json \
   --output .agents/tmp/trigger-eval-{ts}/metrics-selection-iterN.json
 # unless --selection-only is set, aggregate autonomous the same way
-python3 skills/ba0918-trigger-eval/scripts/aggregate_metrics.py \
+python3 {skill_dir}/scripts/aggregate_metrics.py \
   .agents/tmp/trigger-eval-{ts}/judged-autonomous-iterN.json \
   --output .agents/tmp/trigger-eval-{ts}/metrics-autonomous-iterN.json
 ```

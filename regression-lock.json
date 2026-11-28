@@ -4,9 +4,9 @@
     "ba0918-context-audit": {
       "carried_note": "Prose in the execution contract was corrected after the run; no script changed, so the behaviour the scenarios measured is the behaviour still shipped, and the run's artefacts corroborate it.",
       "file_sha256": {
-        "skills/ba0918-context-audit/SKILL.md": "f36172b3b81cf0be36cde29ea6d113e1581d346139535f571096dc45c64ea52b",
-        "skills/ba0918-context-audit/references/baseline-format.md": "5709687b62c0e62bca251e72f20e5010385e95238e454e35c15e109276b3a668",
-        "skills/ba0918-context-audit/references/memory-audit.md": "f3c976076b146cd39e7148e55420518d2b65074c316d68e3ef5e292136e49f62",
+        "skills/ba0918-context-audit/SKILL.md": "168e98e82a196fc85e6c539ab17cb845a7be876af762133fca44125961578e34",
+        "skills/ba0918-context-audit/references/baseline-format.md": "38aea7caa6841e032ea6f94d3208915b431ba559477586bf97cba794777eca15",
+        "skills/ba0918-context-audit/references/memory-audit.md": "20b677d6793d9fca09178490f7550b622fb940036035674dfa59f2865368d81e",
         "skills/ba0918-context-audit/references/rule-catalog.md": "436c9c63b1b2c587f8bbd8247582cdabbdd0db5bbf8d9beb48e00a32ce874bf6",
         "skills/ba0918-context-audit/references/vendor/fix-action-taxonomy.md": "13423cbf60274d899d186cca9d5a398f7a1b0e4e4456ec1a1631af7403592aa4",
         "skills/ba0918-context-audit/references/vendor/fixture-contract.md": "00648ea748a846ba2415fab948c1bec09ee287e36717dcef43754d9ee3903f76",
@@ -18,28 +18,29 @@
         "skills/ba0918-context-audit/scripts/secret_detect.py": "81a3c6cd53b2eed7ca410d706ebfa9483b31248184be227c9bbb3a4554a1a128",
         "skills/ba0918-context-audit/scripts/static_checks.py": "2b4cb2ab59e554b942a12abc978f2b2ed4bcba01c48d28eacfaf2c8bef1a7851"
       },
+      "note": "subagent route, standard tier; root was target-project/ below the working directory, and every artefact landed under it. ca-003 E1/E4 self-reported partial, re-judged yes from the artefacts: the reply shows the exact replacement and each finding carries its disposition tag, as in the 2026-08-20 pass with the same scripts",
       "result": "pass",
       "scenarios": {
         "ca-001": {
           "result": "pass",
           "scenario_sha256": "7ee516ae89656b6f7319d47fbec11d6d9178010dc45c833c7d8a5652e192c545",
-          "verified": "2026-08-20"
+          "verified": "2026-11-28"
         },
         "ca-002": {
           "result": "pass",
           "scenario_sha256": "8a4e9061131371bba6a920f3630cb3c2cde674bff2d44ac20055dc2e19d6859f",
-          "verified": "2026-08-20"
+          "verified": "2026-11-28"
         },
         "ca-003": {
           "result": "pass",
           "scenario_sha256": "cd65f02403f773ba5644fa1eaad1cb8f1a57fd89d75cf81fcd3c85248dddd51f",
-          "verified": "2026-08-20"
+          "verified": "2026-11-28"
         }
       },
       "structural_sha256": {
-        "skills/ba0918-context-audit/SKILL.md": "dab656970771c55fc9ef9766902f39c0ff666324d0641b166bd6dbd26285166f",
-        "skills/ba0918-context-audit/references/baseline-format.md": "40a804b67addcfcc147def2b62f4c25d037868f919eda12db93393a7d67bd703",
-        "skills/ba0918-context-audit/references/memory-audit.md": "78cf1e995829ed3974da3b757a2574c9b75aa12b91d5c399e8eb34200b2e1f87",
+        "skills/ba0918-context-audit/SKILL.md": "429298d6b565082e24066963ff0c461cb65a2da53afbfd9154df4b853dcaf6b1",
+        "skills/ba0918-context-audit/references/baseline-format.md": "9cbd9f73dbad66a59551469aa362f43d81dc41ef39fcf57054a9977ce22cfcd9",
+        "skills/ba0918-context-audit/references/memory-audit.md": "7ba31c2c33931758fe6f99eb1edf4279f0a9f173b53f1c0db5d1a55dae88d273",
         "skills/ba0918-context-audit/references/rule-catalog.md": "f81f2727a02ecbc52a6ce8b5fdadffd5f0e3542b5ca64de63d610ca0fe032775",
         "skills/ba0918-context-audit/references/vendor/fix-action-taxonomy.md": "856194fb7a709fac953382e84ca7d1f62aba208f5bdb138a7d682e0bf6192d1f",
         "skills/ba0918-context-audit/references/vendor/fixture-contract.md": "c79b37f86e65861109d4c73ded49023e6fdf2b32aebf1e78414ed302b69812fa",
@@ -60,8 +61,8 @@
         "skills/ba0918-context-audit/scripts/secret_detect.py",
         "skills/ba0918-context-audit/scripts/static_checks.py"
       ],
-      "surface_sha256": "159ab5e447c4638e1813b58ee373ab6d79deb8de7fb0eb08b2470091d9f7bf10",
-      "verified": "2026-08-20"
+      "surface_sha256": "c3d3d15d897fc21d75022f1611a88217307367aa048a402ac2574ca04ec2c7fb",
+      "verified": "2026-11-28"
     },
     "ba0918-skill-improve": {
       "carried_note": "Measurement verified from the run log; the executor never finished. See the acceptance record.",
@@ -122,8 +123,9 @@
       "verified": "2026-08-20"
     },
     "ba0918-skill-interface-audit": {
+      "carried_note": "ran on the process-queue route with a small-tier executor; that backend refuses every shell call unless the operator's registry enables auto-approval, and a run without it produces nothing",
       "file_sha256": {
-        "skills/ba0918-skill-interface-audit/SKILL.md": "d469d891f3f5a26d65f224aa02819735a57751fa0e8249b1f52eb8e8ed328c3c",
+        "skills/ba0918-skill-interface-audit/SKILL.md": "df4cfbea0bb2e5d14ce3fa36d675ebd18d19071f39a590260e12d6e1624e4fa7",
         "skills/ba0918-skill-interface-audit/references/authoring-principles.md": "993f8773182b8ed7f59d7d851c71d327210f444848a69aed69f8cde725f6e390",
         "skills/ba0918-skill-interface-audit/references/positioning.md": "7f49c3c65c1ef3a9511fd978b694b30685864e13495fd34dc4ca923a21326ba1",
         "skills/ba0918-skill-interface-audit/references/rule-catalog.md": "92a704f01e1a7ac0412c7c65e7429fc96e2a52952a8741291b81b2dde9aa3567",
@@ -132,17 +134,17 @@
         "skills/ba0918-skill-interface-audit/references/vendor/severity-and-verdicts.md": "d779066bc837defd9f9a0e4ca000b474670cd9f83803584a2193a4fa9d62997e",
         "skills/ba0918-skill-interface-audit/scripts/static_checks.py": "e27a4fd834e74bd716813ef4711b4fc268b3db9cf1d6a57bb57300b589553f68"
       },
-      "note": "ran on the process-queue route with a small-tier executor; that backend refuses every shell call unless the operator's registry enables auto-approval, and a run without it produces nothing",
+      "note": "subagent route, standard tier; disposable directory with git init in place of a worktree",
       "result": "pass",
       "scenarios": {
         "sia-001": {
           "result": "pass",
           "scenario_sha256": "ac858c0a5607dfc89bb2f6dbba7f9451c6177cbf8530572309954cc91fb0a815",
-          "verified": "2026-08-19"
+          "verified": "2026-11-28"
         }
       },
       "structural_sha256": {
-        "skills/ba0918-skill-interface-audit/SKILL.md": "e86f11e7bdbfd0b349e29506e2fd8f61cea0c846857493433d2c759a1bfe7041",
+        "skills/ba0918-skill-interface-audit/SKILL.md": "f3cbcdee4e6c35405b05a2512c9e5bf9ce4a154af21ce2a29ea6a4640df33012",
         "skills/ba0918-skill-interface-audit/references/authoring-principles.md": "6727fd5ece2eaf04f94c9c2215f79b4cf6ed4e741cef1a9bd67420f3bfbd1340",
         "skills/ba0918-skill-interface-audit/references/positioning.md": "2257e3840b3bc1a34f66c52c8fd19776a94f30c97b7f34c0ed83ff89aed199c9",
         "skills/ba0918-skill-interface-audit/references/rule-catalog.md": "0f858d23d78d2b622a39b9f5c31c0b139d5ef30a956e9fd2eb21bbd7c3c59aa1",
@@ -160,54 +162,52 @@
         "skills/ba0918-skill-interface-audit/references/vendor/severity-and-verdicts.md",
         "skills/ba0918-skill-interface-audit/scripts/static_checks.py"
       ],
-      "surface_sha256": "d6e315ec03cec949dcef4207e5c0856446a8afd076441b012a1fe1c05575c23f",
-      "verified": "2026-08-19"
+      "surface_sha256": "274214df7391db443c653b716fd0785a7c23a865b2e4d1d11136fd1ea81079d2",
+      "verified": "2026-11-28"
     },
     "ba0918-skill-token-efficiency-audit": {
-      "carried_note": "iterate review fixes: ste-002 blank-slate passed; actual token usage unavailable",
+      "carried_note": "iterate final frontmatter boundary: ste-002 blank-slate passed; actual token usage unavailable",
       "file_sha256": {
         "skills/ba0918-skill-token-efficiency-audit/SKILL.md": "e0da681caf3d1d340b39523de10adf550ee7a2ad491e6789f931382fb1702cff",
-        "skills/ba0918-skill-token-efficiency-audit/agents/openai.yaml": "8574b9b3f5639f877bf6dbe4b60e72a9161815f96bdba16a7fcf315aff573d5b",
         "skills/ba0918-skill-token-efficiency-audit/references/analysis-guide.md": "98b12792cda2f42443af392502662041635cc5eca54d7b343a7c26ae6bfb3eee",
         "skills/ba0918-skill-token-efficiency-audit/references/report-contract.md": "8f5c7fa205ac658413108e8355830425afe31e2823f8077cbc5b6937fded0564",
-        "skills/ba0918-skill-token-efficiency-audit/references/vendor/fixture-contract.md": "fa6437ecd9213e0c5d34a6e6c2591ec4622f66c71b60ff6ed1cd303e6dc5176b",
+        "skills/ba0918-skill-token-efficiency-audit/references/vendor/fixture-contract.md": "00648ea748a846ba2415fab948c1bec09ee287e36717dcef43754d9ee3903f76",
         "skills/ba0918-skill-token-efficiency-audit/scripts/inventory.py": "29f386e178f1eaa295608ab7648335d70448f92290221668e9ff8f0c80bcd3be"
       },
-      "note": "iterate final frontmatter boundary: ste-002 blank-slate passed; actual token usage unavailable",
+      "note": "subagent route, standard tier; drift was the removal of agents/openai.yaml and the generated header on the vendored fixture-contract",
       "result": "pass",
       "scenarios": {
         "ste-001": {
           "result": "pass",
           "scenario_sha256": "3e5f69d7247b9b1de87f14c33ff7e62ca8be22adb5c88a0b35b5a3ba00ebd3a6",
-          "verified": "2026-08-23"
+          "verified": "2026-11-28"
         },
         "ste-002": {
           "result": "pass",
           "scenario_sha256": "7929c8675c44f8f70c8e7ca8735e253c08205357dab0a36a1141b98a7c1d1aa8",
-          "verified": "2026-08-23"
+          "verified": "2026-11-28"
         },
         "ste-003": {
           "result": "pass",
           "scenario_sha256": "6f65d0333f43e0ac42b6878bfa501f654bd5b6ed2bdf107c470dd1f863abe7fe",
-          "verified": "2026-08-23"
+          "verified": "2026-11-28"
         }
       },
       "structural_sha256": {
         "skills/ba0918-skill-token-efficiency-audit/SKILL.md": "ac256ed7269e143de3af01507e03b5b77fd944c8e5b63aac0a6d7417342944ec",
         "skills/ba0918-skill-token-efficiency-audit/references/analysis-guide.md": "916d7ce2443aadeaeec08ce22b6095f1f86b508cbcaa79f8e4568ca3ff4305ca",
         "skills/ba0918-skill-token-efficiency-audit/references/report-contract.md": "30c018b7e176acdc9d9742bbe4f7f23055747859955036ff680f839b49337671",
-        "skills/ba0918-skill-token-efficiency-audit/references/vendor/fixture-contract.md": "54e17590433e3e1afc632d121a4f45d3c930ebae0d8d015aa37db6a09b664b15"
+        "skills/ba0918-skill-token-efficiency-audit/references/vendor/fixture-contract.md": "c79b37f86e65861109d4c73ded49023e6fdf2b32aebf1e78414ed302b69812fa"
       },
       "surface": [
         "skills/ba0918-skill-token-efficiency-audit/SKILL.md",
-        "skills/ba0918-skill-token-efficiency-audit/agents/openai.yaml",
         "skills/ba0918-skill-token-efficiency-audit/references/analysis-guide.md",
         "skills/ba0918-skill-token-efficiency-audit/references/report-contract.md",
         "skills/ba0918-skill-token-efficiency-audit/references/vendor/fixture-contract.md",
         "skills/ba0918-skill-token-efficiency-audit/scripts/inventory.py"
       ],
-      "surface_sha256": "f4f4867de712ddab6d5eb433954c9254a3999008681b9d81fd981dc18f7b1aa6",
-      "verified": "2026-08-23"
+      "surface_sha256": "68fdf837bb88adf728943e2f359d0ac96642e20b696fbfeaa4039cfab24e8344",
+      "verified": "2026-11-28"
     }
   },
   "version": 1
