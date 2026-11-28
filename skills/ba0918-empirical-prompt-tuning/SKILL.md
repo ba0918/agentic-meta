@@ -53,7 +53,7 @@ When in doubt, use `task_scenario`. Details in [references/compliance-probe.md](
    - **Fix them in advance and never move them afterwards**
 4. **Verify reachability** (3 axes: process / environment / contract consistency; details in [requirement-reachability.md](references/requirement-reachability.md)):
    - Before the requirement table, enumerate the stop conditions that could halt the workflow in this environment
-   - Leaving an unreachable requirement penalizes an executor that behaved exactly as instructed, invalidating the measurement. It shows up as an identical failure in both arms, and has recurred 3 times in practice
+   - Leaving an unreachable requirement penalizes an executor that behaved exactly as instructed, invalidating the measurement. It shows up as an identical failure in both arms
 5. Normalize the scenarios + checklist to JSON and **lock the sha256** (`verify_checklist_integrity()`).
    If the design releases reachability on the prompt side, include the prompt in the hash target as well
 
