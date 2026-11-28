@@ -10,6 +10,7 @@ reads a rooted home path in any file as an escape from the skill directory.
 """
 
 import contextlib
+import datetime
 import io
 import json
 import os
@@ -25,8 +26,13 @@ import store_claude
 import store_codex
 import store_opencode
 
-NOW = "2026-08-19T12:00:00.000Z"
-LONG_AGO = "2026-01-01T00:00:00.000Z"
+# The collector reads a window that ends at the real current time, so the sample
+# times are set relative to it: fixed dates would fall out of the window as the
+# calendar moves on.
+_NOW = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=1)
+NOW = _NOW.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+LONG_AGO = (_NOW - datetime.timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+_DAY = (_NOW.strftime("%Y"), _NOW.strftime("%m"), _NOW.strftime("%d"))
 PROJECT = "-w-notes"
 OPERATOR = "someone"
 HOME_PROJECT = "-".join(("", "home", OPERATOR, "develop", "notes"))
@@ -65,7 +71,7 @@ def _claude_root(parent, records=None, project=PROJECT, name="claude-store"):
 def _codex_root(parent, said="/claude-skills:commit please", name="codex-store"):
     """A store of the third kind, holding one session with one typed utterance."""
     root = os.path.join(parent, name)
-    directory = os.path.join(root, "2026", "08", "19")
+    directory = os.path.join(root, *_DAY)
     os.makedirs(directory, exist_ok=True)
     records = [
         {"timestamp": NOW, "type": "session_meta",
@@ -73,7 +79,7 @@ def _codex_root(parent, said="/claude-skills:commit please", name="codex-store")
         {"timestamp": NOW, "type": "event_msg",
          "payload": {"type": "user_message", "message": said}},
     ]
-    path = os.path.join(directory, "rollout-2026-08-19T12-00-00-0000.jsonl")
+    path = os.path.join(directory, f"rollout-{'-'.join(_DAY)}T12-00-00-0000.jsonl")
     with open(path, "w", encoding="utf-8") as handle:
         for record in records:
             handle.write(json.dumps(record) + "\n")
@@ -87,7 +93,7 @@ def _codex_mirrored_root(parent, said="hello", name="codex-mirrored"):
     output, so the session it holds is one whose utterances are a superset.
     """
     root = os.path.join(parent, name)
-    directory = os.path.join(root, "2026", "08", "19")
+    directory = os.path.join(root, *_DAY)
     os.makedirs(directory, exist_ok=True)
     records = [
         {"timestamp": NOW, "type": "session_meta",
@@ -96,7 +102,7 @@ def _codex_mirrored_root(parent, said="hello", name="codex-mirrored"):
          "payload": {"type": "message", "role": "user",
                      "content": [{"type": "input_text", "text": said}]}},
     ]
-    path = os.path.join(directory, "rollout-2026-08-19T13-00-00-0000.jsonl")
+    path = os.path.join(directory, f"rollout-{'-'.join(_DAY)}T13-00-00-0000.jsonl")
     with open(path, "w", encoding="utf-8") as handle:
         for record in records:
             handle.write(json.dumps(record) + "\n")

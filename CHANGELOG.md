@@ -7,6 +7,23 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `ba0918-workflow-trial` — checks whether a development workflow for agents delivers what a
+  person wants. A real LLM builds a fixed task with the workflow from start to finish, another
+  LLM answers its questions in place of the person, and the result is read on four axes:
+  friction with the person, match with intent (scored only by a grader the developer never
+  sees), the share of deliberately broken rules the product's own tests catch, and cost. A
+  kit is built and approved once per workflow, then rerun after each revision to compare.
+  The bundled parts launch the developer, call the person role, convert Claude Code, Codex
+  CLI and OpenCode session records into one form, aggregate them, and measure test quality;
+  person-role calls are counted from the person's replies, so a developer retrying a call is
+  not counted twice. Confirmed so far with one workflow through these bundled parts: a full
+  trial with a Claude Code developer and a Claude Code person role, isolated by a sandbox
+  wrapper. That run did not exercise the Codex and OpenCode presets, which remain unprobed.
+  A developer session that is woken again after ending its turn is recorded as a whole: every
+  final report in order, and its whole-run tokens, cost and permission denials.
+
 ## [0.3.0] - 2026-08-31
 
 ### Added

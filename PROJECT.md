@@ -36,6 +36,7 @@ for the routes that read them; both are followers, never a second source of the 
 | `.github/workflows/ci.yml` | CI: frozen install, the tool's self-test, then `verify` + `lint-selfcontain` over the repository root, the version-declaration check, the Agent Skills specification validation, and the skills' script suites |
 | `.github/workflows/release.yml` | A pushed `v*` tag gets its GitHub Release, with the tag's CHANGELOG section as the notes; an empty section fails the run instead of publishing blank notes |
 | `lefthook.yml` | Local pre-push gates mirroring CI (activated per clone with `lefthook install`) |
+| `conftest.py` | Shared by every script suite under `pytest skills`: drops the git variables a hook exports (`GIT_DIR` and its kin), so a suite's throwaway repositories never write into the repository being pushed. At the root, so it is never shipped |
 
 ## Commands
 
@@ -88,8 +89,9 @@ pinned install, and says so plainly when that install is missing.
   and the declaration travels into the report beside the numbers. And it never fills the gap
   by inference: a friction score built on invented firings recommends fixing a skill nobody
   ran, which is worse than a report saying the route could not be read.
-  `ba0918-skill-improve` and `ba0918-context-audit` are the current cases — one reads an
-  agent's session history, the other a project's memory — and the reasoning is in
+  `ba0918-skill-improve`, `ba0918-context-audit` and `ba0918-workflow-trial` are the current
+  cases — the first reads an agent's session history, the second a project's memory, the third
+  only the records of the CLI sessions it launched itself — and the reasoning is in
   `docs/spec/`.
 - Licensing: the repository is MIT and `LICENSE` at the root covers it. A skill derived from
   someone else's work carries an additional `LICENSE` in its own directory, holding that

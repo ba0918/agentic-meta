@@ -1,0 +1,8 @@
+{
+  "argv": ["opencode", "run", "--standalone", "--format", "json", "--auto",
+           "--model", "{{model}}", "{{prompt}}"],
+  "stdin": false,
+  "cwd": "{{workdir}}",
+  "env": {"OPENCODE_DISABLE_CLAUDE_CODE": "1"},
+  "vars": {}
+}

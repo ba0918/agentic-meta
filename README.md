@@ -5,8 +5,8 @@ answer the questions an author cannot answer by reading their own work: does eac
 fire when it should, does each `SKILL.md` say enough to be executed correctly, do the
 instructions survive contact with an agent, does a skill still behave the way it did
 before the last edit, can its token cost be reduced without hiding quality loss, how did a
-skill actually go when somebody used it, and has the instruction layer the agent works from
-rotted?
+skill actually go when somebody used it, has the instruction layer the agent works from
+rotted, and does a whole workflow deliver when an agent actually builds something with it?
 
 ## Skills
 
@@ -19,10 +19,12 @@ rotted?
 | `ba0918-skill-improve` | Friction in real usage, read from the session logs an agent already left behind |
 | `ba0918-context-audit` | The instruction layer itself — stale references, contradictions, wording that permits destruction, credentials left in a note |
 | `ba0918-skill-token-efficiency-audit` | Where a skill amplifies token use, what quality a cheaper path risks, and what must be validated before adopting it |
+| `ba0918-workflow-trial` | Whether a development workflow delivers what a person wants, by having a real LLM build a fixed task with it end to end while another LLM plays the person |
 
 Each of them measures something outside itself, and none is limited to this repository:
 a skill directory for most, an agent's own session history for `ba0918-skill-improve`,
-and a project's instruction layer for `ba0918-context-audit`.
+a project's instruction layer for `ba0918-context-audit`, and a whole development workflow,
+run by real CLIs, for `ba0918-workflow-trial`.
 
 ## Install
 

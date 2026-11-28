@@ -63,7 +63,9 @@ def _claude_root(parent, said="/claude-skills:commit please"):
     record = {
         "type": "user",
         "sessionId": "session-1",
-        "timestamp": "2026-08-19T12:00:00.000Z",
+        # Relative to now: the collector's window ends at the real current time.
+        "timestamp": (datetime.datetime.now(datetime.timezone.utc)
+                      - datetime.timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
         "message": {"role": "user", "content": said},
     }
     with open(os.path.join(directory, "a.jsonl"), "w", encoding="utf-8") as handle:
