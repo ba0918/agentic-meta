@@ -125,11 +125,10 @@ No command is created; being a single workflow, it needs no named entry point.
   `.agents/config/context-audit-baseline.json`, which is committed while the rest is not.
   An applied fix is not an artefact of the run: it writes back the file the finding came
   out of, under the write scope stated above.
-- This is not the placement a skill measuring *another* tree uses. Here the tree under audit
-  is the invoking project itself — that is what keeping the root equal to the working
-  directory means — so the run's scratch area and the audited tree are the same place, and
-  writing outside it would leave one project's artefacts in another. The fixture contract is
-  invoked above for its read scope, which does bind this skill.
+- This is not the placement a skill measuring *another* tree uses. Here the run's artefacts
+  belong to the tree under audit, so they go under `{project_root}`, never into an enclosing
+  checkout; writing them elsewhere would leave one project's artefacts in another. The
+  fixture contract is invoked above for its read scope, which does bind this skill.
 
 ### When there is nobody to ask
 
@@ -149,9 +148,9 @@ Running headless, or as a subagent, no question has an answer.
 ### Phase 0 — Discovery
 
 ```bash
-mkdir -p .agents/tmp/context-audit
+mkdir -p {project_root}/.agents/tmp/context-audit
 python3 {skill_dir}/scripts/collect_targets.py {project_root} \
-  --output .agents/tmp/context-audit/targets-{ts}.json
+  --output {project_root}/.agents/tmp/context-audit/targets-{ts}.json
 ```
 
 Add `--include-global` when it was asked for, and `--home` when the memory store to read is
@@ -186,13 +185,13 @@ ahead of the Phase 3 report, over that same findings file:
 ```bash
 # (a) — every current finding goes into the baseline
 python3 {skill_dir}/scripts/aggregate_report.py \
-  .agents/tmp/context-audit/findings-{ts}.json \
-  --update-baseline .agents/config/context-audit-baseline.json
+  {project_root}/.agents/tmp/context-audit/findings-{ts}.json \
+  --update-baseline {project_root}/.agents/config/context-audit-baseline.json
 
 # (b) — only what is less grave than the named severity does, and the rest keeps reporting
 python3 {skill_dir}/scripts/aggregate_report.py \
-  .agents/tmp/context-audit/findings-{ts}.json \
-  --update-baseline .agents/config/context-audit-baseline.json \
+  {project_root}/.agents/tmp/context-audit/findings-{ts}.json \
+  --update-baseline {project_root}/.agents/config/context-audit-baseline.json \
   --baseline-below WARN
 ```
 
@@ -204,8 +203,8 @@ neither invocation happens.
 
 ```bash
 python3 {skill_dir}/scripts/static_checks.py \
-  .agents/tmp/context-audit/targets-{ts}.json --root {project_root} \
-  --output .agents/tmp/context-audit/findings-{ts}.json
+  {project_root}/.agents/tmp/context-audit/targets-{ts}.json --root {project_root} \
+  --output {project_root}/.agents/tmp/context-audit/findings-{ts}.json
 ```
 
 - Every rule in the registry runs in one pass. The rules are defined in
@@ -241,11 +240,11 @@ classification. **Change nothing**: this phase produces a reading, not an edit.
 
 ```bash
 python3 {skill_dir}/scripts/aggregate_report.py \
-  .agents/tmp/context-audit/findings-{ts}.json \
-  --targets .agents/tmp/context-audit/targets-{ts}.json \
-  --baseline .agents/config/context-audit-baseline.json \
+  {project_root}/.agents/tmp/context-audit/findings-{ts}.json \
+  --targets {project_root}/.agents/tmp/context-audit/targets-{ts}.json \
+  --baseline {project_root}/.agents/config/context-audit-baseline.json \
   --markdown \
-  --output .agents/tmp/context-audit/report-{ts}.md
+  --output {project_root}/.agents/tmp/context-audit/report-{ts}.md
 ```
 
 - **`--targets` is not optional.** It carries two things no rule produces: the memory
@@ -271,9 +270,9 @@ python3 {skill_dir}/scripts/aggregate_report.py \
 
 ```bash
 python3 {skill_dir}/scripts/apply_fixes.py \
-  .agents/tmp/context-audit/findings-{ts}.json
+  {project_root}/.agents/tmp/context-audit/findings-{ts}.json
 python3 {skill_dir}/scripts/apply_fixes.py \
-  .agents/tmp/context-audit/findings-{ts}.json --write
+  {project_root}/.agents/tmp/context-audit/findings-{ts}.json --write
 ```
 
 The first form changes nothing and says how many files would change. That count, and the
@@ -295,7 +294,7 @@ report file was written before the first question was asked, so it cannot carry 
 that only exists afterwards.
 
 **Resuming.** `--interactive {ts}` picks the deferred decisions back up. Read
-`.agents/tmp/context-audit/findings-{ts}.json` and the report written beside it, and take
+`{project_root}/.agents/tmp/context-audit/findings-{ts}.json` and the report written beside it, and take
 that run's `NEEDS_JUDGMENT` findings in the order above. **Nothing records how many of them
 a person was already shown.** The order is fixed and the cap is ten, so a run that was
 putting questions stopped ten in — but a run with nobody to ask put none, and no artefact
