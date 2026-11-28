@@ -63,8 +63,9 @@ The grant is exactly this and nothing wider:
 - **The installation-wide instruction file and rules directory**, under that same home, and
   only when `--include-global` is given.
 
-Nothing else on the machine is read. The memory directory is derived from the working
-directory and then verified to sit where it should before anything is opened; where that
+Nothing else on the machine is read. The memory directory is derived from `{project_root}`
+— the path the runtime would have keyed it by, had the work happened in that tree — and
+then verified to sit where it should before anything is opened; where that
 check does not hold it is skipped unread rather than guessed at. The derivation, its failure
 modes, and the constraints on what may leave a memory are in
 [references/memory-audit.md](references/memory-audit.md).
