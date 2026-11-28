@@ -7,6 +7,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-28
+
 ### Fixed
 
 - `ba0918-context-audit` — when the audited tree sits below the working directory (a copy
@@ -132,7 +134,8 @@ Where a skill needs something this repository does not carry yet — a sibling s
 unported, or a verification entry point a target repository may not have — it says what is
 missing and continues in a reduced form instead of failing.
 
-[Unreleased]: https://github.com/ba0918/agentic-meta/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/ba0918/agentic-meta/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/ba0918/agentic-meta/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/ba0918/agentic-meta/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ba0918/agentic-meta/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ba0918/agentic-meta/compare/v0.1.0...v0.2.0
