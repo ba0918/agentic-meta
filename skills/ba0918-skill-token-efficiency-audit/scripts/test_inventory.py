@@ -60,8 +60,8 @@ def test_resolution_falls_through_a_conventional_candidate_that_becomes_a_symlin
         reads.append(path)
         return original_read(path, *args, **kwargs)
 
-    def introduce_loop_after_discovery(path, pattern):
-        candidates = list(original_glob(path, pattern))
+    def introduce_loop_after_discovery(path, pattern, **kwargs):
+        candidates = list(original_glob(path, pattern, **kwargs))
         if path == tmp_path / "skills" and pattern == "*/SKILL.md":
             linked_skill.unlink()
             linked_skill.symlink_to("SKILL.md")
