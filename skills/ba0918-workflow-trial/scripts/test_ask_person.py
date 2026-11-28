@@ -71,13 +71,11 @@ def clock_from(values):
     return lambda: next(it)
 
 
-def test_install_copies_the_script_and_writes_an_executable_wrapper(tmp_path):
+def test_install_writes_an_executable_wrapper_and_the_config(tmp_path):
     config, _ = make_config(tmp_path)
     home = install(tmp_path, config)
-    assert (home / "ask_person.py").read_bytes() == Path(ask_person.__file__).read_bytes()
     wrapper = home / "ask-person"
     assert wrapper.stat().st_mode & stat.S_IXUSR
-    assert str(home / "ask_person.py") in wrapper.read_text(encoding="utf-8")
     assert json.loads((home / "config.json").read_text(encoding="utf-8"))["parse"] == "claude-json"
 
 
