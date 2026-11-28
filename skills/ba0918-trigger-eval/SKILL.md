@@ -21,6 +21,8 @@ ba0918-trigger-eval --no-e2e       # skip the Tier 2 live-firing check (it runs 
 ba0918-trigger-eval --selection-only  # measure Tier 1 in selection mode only (the default is selection + autonomous)
 ```
 
+`{skill_dir}` is the directory holding this SKILL.md; call scripts by that absolute path.
+
 No command is created; being single-workflow, it needs no named entry point.
 
 ## Architecture: a static pre-pass plus two evaluation tiers
@@ -44,7 +46,7 @@ Every subagent invocation names its model explicitly — the model references/ju
 ### Phase 0: Collect the targets
 
 ```bash
-python3 skills/ba0918-trigger-eval/scripts/collect_descriptions.py --dir skills \
+python3 {skill_dir}/scripts/collect_descriptions.py --dir skills \
   --output .agents/tmp/trigger-eval-{ts}/skills.json
 ```
 
@@ -70,7 +72,7 @@ When it is present, harvest the triggering record (the `slash_fired` signal) and
 ### Phase 1.5: Static collision pre-pass
 
 ```bash
-python3 skills/ba0918-trigger-eval/scripts/static_collisions.py \
+python3 {skill_dir}/scripts/static_collisions.py \
   .agents/tmp/trigger-eval-{ts}/skills.json --top-n 30 \
   --output .agents/tmp/trigger-eval-{ts}/collisions.json
 ```
@@ -94,11 +96,11 @@ Pass the judging agent (**a lightweight model, stated explicitly**, a fresh suba
 
 ```bash
 # run the same script separately per mode (aggregate_metrics.py stays unmodified)
-python3 skills/ba0918-trigger-eval/scripts/aggregate_metrics.py \
+python3 {skill_dir}/scripts/aggregate_metrics.py \
   .agents/tmp/trigger-eval-{ts}/judged-selection-iterN.json \
   --output .agents/tmp/trigger-eval-{ts}/metrics-selection-iterN.json
 # unless --selection-only is set, aggregate autonomous the same way
-python3 skills/ba0918-trigger-eval/scripts/aggregate_metrics.py \
+python3 {skill_dir}/scripts/aggregate_metrics.py \
   .agents/tmp/trigger-eval-{ts}/judged-autonomous-iterN.json \
   --output .agents/tmp/trigger-eval-{ts}/metrics-autonomous-iterN.json
 ```
