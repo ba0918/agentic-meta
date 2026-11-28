@@ -147,6 +147,5 @@ Map SI-C\* findings onto the fixed taxonomy of `ba0918-empirical-prompt-tuning` 
 | You want to verify regressions after changing a skill | `ba0918-skill-regression` |
 | You want to detect friction in real operation | `ba0918-skill-improve` |
 | You want to audit the resident instruction files an agent carries | `ba0918-context-audit` |
-| Code and documentation consistency inside a skill | `ba0918-doc-check` |
 
 **When the destination is absent from the environment, state that in the report and stop there.** Do not substitute another skill, and do not carry out the destination's work yourself.
