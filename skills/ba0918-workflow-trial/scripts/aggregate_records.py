@@ -13,7 +13,9 @@ side, never from the developer's calls), and the calls whose text contains a --w
 Anything the record declares undetectable is reported as unavailable (null), never as zero;
 a record blind to subagent calls gives no count of agents launched by subagents, and its
 skills are marked as covering the main session only;
-so are the person numbers when RECORDS_DIR/person does not exist. A person-role cost or
+so are the person numbers when RECORDS_DIR/person does not exist, and a run's person
+numbers when its run<N>.end was never written (an interrupted launch): its replies stay
+unattributed. A person-role cost or
 token total that some calls did not report is listed as incomplete. A --person directory that
 does not exist stops the run.
 """
@@ -135,7 +137,7 @@ def aggregate(records, person_dir=None, watch=()):
         mine = [i for i, e in enumerate(transcript)
                 if end is not None and start <= e.get("t", -1) <= end]
         attributed.update(mine)
-        run["person"] = summary(transcript[i] for i in mine)
+        run["person"] = summary(transcript[i] for i in mine) if end is not None else None
         runs.append(run)
     return {
         "runs": runs,

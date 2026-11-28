@@ -76,6 +76,15 @@ def test_replies_are_attributed_to_the_run_whose_time_window_holds_them(tmp_path
     assert result["unattributed_person_calls"] == 1
 
 
+def test_a_run_whose_end_was_never_written_gives_no_person_numbers_not_zero(tmp_path):
+    write_run(tmp_path, 1, record([]), 100, 200)
+    (tmp_path / "run1.end").unlink()
+    write_transcript(tmp_path, [reply(150)])
+    result = aggregate.aggregate(tmp_path)
+    assert result["runs"][0]["person"] is None
+    assert result["unattributed_person_calls"] == 1
+
+
 def test_a_person_total_missing_one_call_s_usage_is_marked_incomplete(tmp_path):
     def total(entries, where):
         where.mkdir()
