@@ -116,7 +116,7 @@ prepended there, in the kit). The run reads the kit's files, never the presets.
 
 **Probe before use**, with a cheap model and short runs, for a preset too — CLI versions move
 flags and record formats. Probe again whenever the version installed at run time differs from
-the version the kit records.
+the version the kit records; how that probe is recorded is in [run.md](run.md), step 2.
 
 Both probes launch exactly what a run will launch: the developer through
 `scripts/launch_developer.py` with the kit's `developer.json`, isolation wrapper included, and

@@ -9,7 +9,10 @@
    it holds the person-role exchange and absolute paths of the environment — so check that
    git ignores it before writing there.
 2. Build a fresh trial repository with the kit's setup. Compare each selected CLI's version
-   with the kit's; if one differs, run the kit's probes again first.
+   with the kit's; if one differs, run the kit's probes again first, in
+   `.agents/trials/<kit>/<run-id>-probe/`, and write the version, the lines probed and the
+   outcome there. The kit's protocol is not changed and the run goes on; bringing its version
+   and probe entries up to date is a kit change, approved before a later run.
 3. State the estimate in one line: the same kit's previous cost and time, or "未測定" with the
    range seen for other kits (a feature-sized request: 5–15 USD, 20–60 minutes). When the
    developer runs without isolation, say so in this line.
@@ -116,8 +119,10 @@ Write it from [templates/result.md](templates/result.md) and commit only
 `<kit>/results/<run-id>.md`. It names each CLI, its version and its model.
 
 Before writing, check each `R/run<n>.argv.json` and `R/person/config.json` against the probed
-lines in the kit's protocol: the same line with only its placeholders filled. A mismatch makes
-the capabilities the probe confirmed 未確認 for this run.
+lines: those of this run's own probe when step 2 ran one, otherwise those in the kit's
+protocol — the same line with only its placeholders filled. A mismatch makes the capabilities
+the probe confirmed 未確認 for this run. A probe run again in step 2 is named in the result,
+with its version and outcome.
 
 Its top lists only the statements that apply: not finished; not isolated; personal settings not
 kept out; capabilities 未確認 (which CLI, which capability); numbers the records cannot give.
