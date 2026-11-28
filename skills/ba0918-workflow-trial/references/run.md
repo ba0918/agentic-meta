@@ -49,11 +49,13 @@
    Watch the person-role instruction file itself, not the person role's directory: every
    legitimate call of the person role passes through that directory.
 
-   A hit is not always a defect. When the workflow under test tells the developer to read the
-   operator's own settings — for example a workflow that keeps its optional reviewers in the
-   user's instructions — and the developer reads them through the shell, that is the workflow
-   working as designed, not something to prevent. When the hits show such a read, the result
-   says that it happened and what was read.
+   A read outside the workflow's skills is not always a defect. When the workflow under test
+   tells the developer to read the operator's own settings — for example a workflow that keeps
+   its optional reviewers in the user's instructions — and the developer reads them through the
+   shell, that is the workflow working as designed, not something to prevent. The watch hits do
+   not show such a read — none of the watched paths is the operator's settings — so it is found
+   while reading the developer's records; when they show one, the result says that it happened
+   and what was read.
 
 ## Test quality
 

@@ -6,6 +6,7 @@
 - Not isolated
 - Personal settings not kept out
 - 未確認 capabilities: <CLI — capability, for each>
+- The workflow had the developer read the operator's own settings: <what was read>
 - Numbers the records cannot give (未集計): <which>
 
 Workflow at `<commit>`, kit at `<commit>`. Developer: `<CLI> <version>`, model `<model>`.
