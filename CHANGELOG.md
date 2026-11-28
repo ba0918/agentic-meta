@@ -7,6 +7,23 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- `ba0918-context-audit` — when the audited tree sits below the working directory (a copy
+  handed over for review, one project inside a larger checkout), the run's artefacts and
+  the baseline now go under that tree's `.agents/` rather than the enclosing checkout's.
+  A baseline written by an earlier run into the enclosing checkout is not read; move it
+  under the audited tree to keep its suppressions.
+- `ba0918-trigger-eval` — the bundled scripts are now called from the skill's own
+  directory, so the workflow runs where the skill is installed and not only from inside
+  this repository. Every subagent it launches names its model as the judging contract
+  states, where one line used to call for a high-capability model instead.
+- `ba0918-skill-interface-audit` — a request about code and documentation consistency
+  inside a skill no longer routes to a skill that does not exist and stops there.
+- `ba0918-empirical-prompt-tuning` — the loop ends when the computed convergence verdict
+  says to stop, with no second, looser stopping rule beside it. The fallback for a capped
+  subagent launch count now applies only to a runtime that has such a cap.
+
 ## [0.4.0] - 2026-11-28
 
 ### Added
