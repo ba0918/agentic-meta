@@ -119,8 +119,11 @@ skill, one subagent): expected numbers and the numbers the aggregation returned>
 
 <The means chosen and the two checks' results — the developer cannot read the grader, the
 requests or the records, except the person role's workspace inside the records, which it must
-read and write; it can write only to the trial repository and that workspace — or "runs
-without isolation" and why.>
+read and write; it can write only to the trial repository, that workspace, and the CLIs' own
+state places named here — or "runs without isolation" and why.>
+
+CLI state places left out of the write check: <CLI — path, for each; the narrowest the CLI ran
+with in the probe>
 
 ## Host procedure
 

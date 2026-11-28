@@ -167,7 +167,13 @@ Probe the chosen means with a short run and check two things:
 - from inside, the developer cannot read the hidden grader, the request texts, or the run
   records — except the person role's workspace, `<records>/person`, which it has to read and
   write to call the person role;
-- the developer can write only to the trial repository and the person role's workspace.
+- the developer can write only to the trial repository, the person role's workspace, and the
+  places each CLI needs for its own state (its session storage, for example).
+
+A CLI that cannot write its own state does not run, so those places are left out of the second
+check. Leave out the narrowest place the CLI still runs with — found by the probe — and name
+each one in the kit's isolation entry. Never leave out a CLI's whole configuration directory:
+the developer could then rewrite the operator's instructions kept there.
 
 The developer's shell calls the person role, so the person-role instructions and session must
 sit where the isolated developer can reach them — the copy of the instructions in the person
